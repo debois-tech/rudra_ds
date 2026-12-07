@@ -17,6 +17,14 @@ export function proxy(request: NextRequest) {
         pathname === '/og-image.png' ||
         pathname === '/apple-touch-icon.png'
 
+    // Driving school module is disabled for now (not being sold). Remove this to re-enable.
+    if (pathname === '/driving-school' || pathname.startsWith('/driving-school/')) {
+        const url = request.nextUrl.clone()
+        url.pathname = '/dashboard/overview'
+        url.search = ''
+        return NextResponse.redirect(url)
+    }
+
     const hasAuthToken = request.cookies.getAll().some(c =>
         c.name.startsWith('sb-') &&
         c.name.endsWith('-auth-token') &&

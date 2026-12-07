@@ -60,7 +60,7 @@ function LoginForm() {
                 !rawRedirect.startsWith('//')
                 ? rawRedirect
                 : null
-            const defaultRedirect = profile.role === 'super_admin' ? '/admin' : '/dashboard'
+            const defaultRedirect = profile.role === 'super_admin' ? '/admin' : '/dashboard/overview'
             router.replace(requestedRedirect || defaultRedirect)
         } catch (err: unknown) {
             setError(getErrorMessage(err, 'Login failed. Check your details.'))

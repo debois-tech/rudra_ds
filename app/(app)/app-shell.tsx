@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect, createContext } from 'react'
 import Link from "next/link"
 import { useRouter, usePathname } from 'next/navigation'
-import { Users, ClipboardList, BarChart3, Menu, LogOut, X, ChevronDown, GraduationCap, Car, CalendarClock, UserCircle, BookOpenCheck } from "lucide-react"
+import { Users, ClipboardList, BarChart3, Menu, LogOut, X, ChevronDown } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Toaster } from "@/components/ui/sonner"
 import { signOut, setOrgId } from '@/lib/auth'
@@ -32,15 +32,6 @@ const servicesNav = [
     { href: "/dashboard/overview", label: "Overview", icon: BarChart3 },
     { href: "/dashboard/customers", label: "Customers", icon: Users },
     { href: "/dashboard/services/overview", label: "Services", icon: ClipboardList },
-]
-
-const drivingNav = [
-    { href: "/driving-school", label: "Overview", icon: BarChart3 },
-    { href: "/driving-school/students", label: "Students", icon: GraduationCap },
-    { href: "/driving-school/attendance", label: "Attendance", icon: BookOpenCheck },
-    { href: "/driving-school/logs", label: "Daily Logs", icon: CalendarClock },
-    { href: "/driving-school/fleet", label: "Fleet", icon: Car },
-    { href: "/driving-school/instructors", label: "Instructor", icon: UserCircle },
 ]
 
 export function AppShell({ profile, orgName, children }: AppShellProps) {
@@ -73,10 +64,9 @@ export function AppShell({ profile, orgName, children }: AppShellProps) {
     const initials = profile.full_name?.charAt(0)?.toUpperCase() || profile.email?.charAt(0)?.toUpperCase() || 'U'
 
     const isServicesRoute = pathname.startsWith('/dashboard')
-    const isDrivingRoute = pathname.startsWith('/driving-school')
     const isModuleSelector = pathname === '/dashboard'
 
-    const activeSubNav = isServicesRoute ? servicesNav : isDrivingRoute ? drivingNav : []
+    const activeSubNav = isServicesRoute ? servicesNav : []
 
     return (
         <div className="min-h-screen flex flex-col bg-[#f8f9fb]">
@@ -115,29 +105,6 @@ export function AppShell({ profile, orgName, children }: AppShellProps) {
                                 <div className="px-4 py-3 border-b border-slate-100">
                                     <p className="text-[13px] font-bold text-slate-900">{profile.full_name || 'User'}</p>
                                     <p className="text-[11px] font-medium text-slate-500 mt-0.5 truncate">{profile.email}</p>
-                                </div>
-                                <div className="p-1.5 border-b border-slate-100">
-                                    <p className="px-3 py-1 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Switch Module</p>
-                                    <Link
-                                        href="/dashboard/overview"
-                                        onClick={() => setUserMenuOpen(false)}
-                                        className={`flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] font-medium transition-colors cursor-pointer ${
-                                            isServicesRoute ? 'bg-amber-50 text-amber-700' : 'text-slate-600 hover:bg-slate-50'
-                                        }`}
-                                    >
-                                        <ClipboardList className="h-4 w-4" />
-                                        Manage Services
-                                    </Link>
-                                    <Link
-                                        href="/driving-school"
-                                        onClick={() => setUserMenuOpen(false)}
-                                        className={`flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] font-medium transition-colors cursor-pointer ${
-                                            isDrivingRoute ? 'bg-amber-50 text-amber-700' : 'text-slate-600 hover:bg-slate-50'
-                                        }`}
-                                    >
-                                        <GraduationCap className="h-4 w-4" />
-                                        Manage Driving School
-                                    </Link>
                                 </div>
                                 <div className="p-1.5">
                                     <button
@@ -243,54 +210,6 @@ export function AppShell({ profile, orgName, children }: AppShellProps) {
                                 </nav>
                             </>
                         )}
-
-                        {isDrivingRoute && (
-                            <>
-                                <p className="px-4 pt-4 pb-1 text-[11px] font-semibold text-amber-400/60 uppercase tracking-wider">Driving School</p>
-                                <nav className="p-3 space-y-0.5">
-                                    {drivingNav.map((link) => (
-                                        <Link
-                                            key={link.href}
-                                            href={link.href}
-                                            onClick={() => setMobileMenuOpen(false)}
-                                            className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all ${
-                                                pathname === link.href
-                                                    ? 'bg-amber-400 text-black'
-                                                    : 'text-gray-400 hover:bg-white/5 hover:text-white'
-                                            }`}
-                                        >
-                                            <link.icon className="h-4 w-4" />
-                                            {link.label}
-                                        </Link>
-                                    ))}
-                                </nav>
-                            </>
-                        )}
-
-                        <div className="border-t border-white/10 mx-3 my-2" />
-                        <div className="px-4 py-2">
-                            <p className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-1">Switch Module</p>
-                            <Link
-                                href="/dashboard/overview"
-                                onClick={() => setMobileMenuOpen(false)}
-                                className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all ${
-                                    isServicesRoute ? 'bg-amber-400 text-black' : 'text-gray-400 hover:bg-white/5 hover:text-white'
-                                }`}
-                            >
-                                <ClipboardList className="h-4 w-4" />
-                                Manage Services
-                            </Link>
-                            <Link
-                                href="/driving-school"
-                                onClick={() => setMobileMenuOpen(false)}
-                                className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all ${
-                                    isDrivingRoute ? 'bg-amber-400 text-black' : 'text-gray-400 hover:bg-white/5 hover:text-white'
-                                }`}
-                            >
-                                <GraduationCap className="h-4 w-4" />
-                                Manage Driving School
-                            </Link>
-                        </div>
 
                         <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-white/10">
                             <Button

@@ -9,7 +9,7 @@ import { NextResponse, type NextRequest } from 'next/server'
  * - Paths with encoded characters that could bypass validation
  */
 function getSafeRedirectPath(raw: string | null): string {
-    const fallback = '/dashboard'
+    const fallback = '/dashboard/overview'
     if (!raw) return fallback
     // Must start with exactly one slash and not contain protocol-relative patterns
     if (!raw.startsWith('/') || raw.startsWith('//') || raw.includes(':\\')) return fallback

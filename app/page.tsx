@@ -38,7 +38,7 @@ export default async function Home() {
       if (profile?.role === 'super_admin') {
         redirect('/admin')
       } else {
-        redirect('/dashboard')
+        redirect('/dashboard/overview')
       }
     }
   }
