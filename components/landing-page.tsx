@@ -2,14 +2,79 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { Barlow, Barlow_Semi_Condensed } from "next/font/google";
 import { useState, useEffect, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, MotionConfig, useScroll, useTransform, useReducedMotion, useSpring, useMotionValueEvent, type MotionStyle, type MotionValue } from "framer-motion";
 import {
-  ChevronDown, ChevronUp, CheckCircle2, Shield, Bell, Receipt,
+  ChevronDown, ChevronUp, CheckCircle2, Bell, Receipt,
   Building2, Menu, X, ArrowRight, TrendingUp,
-  FileText, Users, Phone, Loader2, Zap, BarChart3
+  FileText, Users, Phone, Loader2, BarChart3, CalendarClock
 } from "lucide-react";
 import { createSupabaseBrowser } from "@/lib/supabase";
+
+const barlow = Barlow({ subsets: ["latin"], weight: ["400", "500", "600", "700"] });
+const condensed = Barlow_Semi_Condensed({ subsets: ["latin"], weight: ["600", "700", "800"], variable: "--font-cond" });
+
+// ─── Highway styles ──────────────────────────────────────────────────────────
+// ink #181b1f · road #2a2d32 · sign green #0d5f40 · marking gold #f5b800 · concrete #edf0f1
+
+const cond = "font-[family-name:var(--font-cond)]";
+const h2 = `${cond} text-4xl md:text-6xl font-extrabold leading-none`;
+const sign = "bg-[#0d5f40] text-white rounded-3xl border-[6px] border-white outline outline-4 outline-[#0d5f40]";
+const btn = "inline-flex items-center justify-center gap-2 rounded-[10px] border-[3px] px-7 py-3 font-bold whitespace-nowrap transition-transform active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f5b800]";
+const btnGold = `${btn} border-[#181b1f] bg-[#f5b800] text-[#181b1f] hover:-translate-y-0.5`;
+const field = "w-full rounded-[10px] border-2 border-[#d5dade] bg-white px-4 py-3 text-[#181b1f] placeholder-gray-400 focus:outline-none focus:border-[#0d5f40] focus:ring-2 focus:ring-[#0d5f40]/20";
+
+// Presentation-only lookups, matched to the data by position
+const documentCodes = ["LL", "DL", "RC", "INS", "PUC", "FIT", "BDG"];
+const stepIcons = [Users, CalendarClock, Bell, TrendingUp];
+const navLinks = [
+  { href: "#features", label: "Features", id: "features" },
+  { href: "#pricing", label: "Pricing", id: "pricing" },
+  { href: "#faq", label: "FAQ", id: "faq" },
+];
+
+// Prices and message limits as printed on the MotoAdmin pamphlet. The first two are one plan, two ways to pay.
+const businessItems = ["Full Customer CRM", "Document Tracking (All Types)", "Invoice & Billing", "Revenue Dashboard", "No Setup Fees"];
+
+const plans = [
+  {
+    name: "Pay once a year",
+    badge: "Best choice",
+    tagline: "₹1,000 a month. You save ₹7,440.",
+    price: "₹12,000",
+    per: "/year",
+    href: null,
+    items: ["12,000 WhatsApp Alerts a Year", "No Monthly or Daily Limit", ...businessItems],
+    card: "bg-[#f5b800] text-[#181b1f]",
+    accent: "",
+    button: "border-[#181b1f] bg-[#181b1f] text-white",
+  },
+  {
+    name: "Pay every month",
+    badge: null,
+    tagline: "₹19,440 in a year.",
+    price: "₹1,620",
+    per: "/mo",
+    href: null,
+    items: ["1,000 WhatsApp Alerts a Month", "No Daily Limit", ...businessItems],
+    card: "bg-white text-[#181b1f]",
+    accent: "text-[#0d5f40]",
+    button: "border-[#181b1f] bg-[#f5b800] text-[#181b1f]",
+  },
+  {
+    name: "Enterprise",
+    badge: null,
+    tagline: "For multi-branch chains.",
+    price: "Custom",
+    per: null,
+    href: "mailto:connect@deboistech.in?subject=MotoAdmin Enterprise Enquiry",
+    items: ["Everything in Business", "Multiple Branch Management", "Super Admin Dashboard", "Full Data Isolation", "Custom Integrations", "Dedicated Account Manager"],
+    card: "bg-[#181b1f] text-white",
+    accent: "text-[#f5b800]",
+    button: "border-[#f5b800] bg-[#f5b800] text-[#181b1f]",
+  },
+];
 
 // ─── Data ────────────────────────────────────────────────────────────────────
 
@@ -64,11 +129,16 @@ const howItWorks = [
   },
   {
     step: "02",
+    title: "Set Expiry Dates",
+    desc: "Save the expiry date of each licence and vehicle document.",
+  },
+  {
+    step: "03",
     title: "Auto-Track",
     desc: "MotoAdmin monitors every document expiry and sends WhatsApp reminders.",
   },
   {
-    step: "03",
+    step: "04",
     title: "Grow Revenue",
     desc: "Customers return to renew. Record the sale, invoice, repeat.",
   },
@@ -89,7 +159,7 @@ const faqs = [
   },
   {
     q: "Is there a free plan or trial?",
-    a: "MotoAdmin is an enterprise-grade platform offered at a flat ₹999/month for a single driving school. There is no free plan. For chains managing multiple branches, contact us for a custom enterprise quote.",
+    a: "Contact us if you want a trial. Otherwise, the costing is in the Pricing section above. For chains managing multiple branches, contact us for a custom enterprise quote.",
   },
   {
     q: "Can I manage multiple branches?",
@@ -122,6 +192,118 @@ const jsonLdOrg = {
     "https://linkedin.com/company/motoadmin",
   ],
 };
+
+// ─── Roads ────────────────────────────────────────────────────────────────────
+// Ground, rails and lane patterns are in globals.css; scrolling shifts their background position.
+
+// Sideways road: ground, rail, asphalt, rail, ground
+function RoadStrip({ x }: { x: MotionValue<string> }) {
+  return (
+    <div aria-hidden="true">
+      <motion.div style={{ backgroundPositionX: x }} className="roadside-strip h-9 md:h-11" />
+      <motion.div style={{ backgroundPositionX: x }} className="rail-x h-3" />
+      <motion.div style={{ backgroundPositionX: x }} className="lane-x h-14 md:h-20" />
+      <motion.div style={{ backgroundPositionX: x }} className="rail-x h-3" />
+      <motion.div style={{ backgroundPositionX: x }} className="roadside-strip [background-position-y:-40px] h-9 md:h-11" />
+    </div>
+  );
+}
+
+// A fixed place on the pricing board that its card rises into. Pinned: the section's scroll brings the
+// cards up one after another. Otherwise each card rises as its own place scrolls into view.
+function PlanSlot({ index, progress, children }: { index: number; progress: MotionValue<number>; children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress: own } = useScroll({ target: ref, offset: ["start end", `start ${90 - index * 15}%`] });
+  const rise = useTransform(progress, (p) => `${(1 - clamp01((p * 3 - index) / 0.8)) * 100}vh`);
+  const flow = useTransform(own, (p) => reduce ? "0px" : `${(1 - p) * 24}vh`);
+  const fade = useTransform(own, (p) => reduce ? 1 : p);
+  return (
+    <div ref={ref} className="min-h-0 rounded-2xl border-2 border-dashed border-white/40">
+      <motion.div style={{ "--rise": rise, "--flow": flow, "--fade": fade } as MotionStyle} className="h-[calc(100%+4px)] -m-0.5 [opacity:var(--fade)] [translate:0_var(--flow)] pinboard:[opacity:1] pinboard:[translate:0_var(--rise)]">
+        {children}
+      </motion.div>
+    </div>
+  );
+}
+
+// ─── How It Works animation switch (code only) ────────────────────────────────
+// "slide": the road stays put and each step shifts up to replace the one before it.
+// "drive": first-person road, one big sign at a time coming toward you.
+const STEPS_ANIMATION = "slide" as "slide" | "drive";
+// Testing switch beside the "How It Works" heading. Dev server only; set to true to show it on a deploy.
+const SHOW_ANIMATION_TOGGLE = process.env.NODE_ENV !== "production";
+
+// ─── Road sign ───────────────────────────────────────────────────────────────
+
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+
+// Scroll progress (0..1) to "which sign we are at" (0..last), pausing on each sign.
+function signAt(progress: number) {
+  const x = progress * (howItWorks.length - 1);
+  const k = Math.floor(x);
+  return k + clamp01((x - k - 0.25) / 0.5);
+}
+
+// d > 0: step still ahead. d < 0: already passed. Only one step is ever visible.
+function useStep(index: number, progress: MotionValue<number>) {
+  const d = useTransform(progress, (p) => index - signAt(p));
+  const opacity = useTransform(d, (v) => clamp01((0.5 - Math.abs(v)) / 0.2));
+  return { d, opacity };
+}
+
+// "slide": a milestone on the road with its card, moving vertically into the same spot.
+function RoadRow({ index, progress }: { index: number; progress: MotionValue<number> }) {
+  const s = howItWorks[index];
+  const Icon = stepIcons[index];
+  const { d, opacity } = useStep(index, progress);
+  const y = useTransform(d, (v) => `${Math.max(-0.5, Math.min(0.5, v)) * 70}%`);
+
+  return (
+    <motion.li
+      style={{ "--o": opacity, "--y": y } as MotionStyle}
+      className="grid grid-cols-[88px_1fr] md:grid-cols-[220px_1fr] items-center gap-x-3 md:gap-x-10 pin:absolute pin:inset-0 pin:pb-[12dvh] pin:[opacity:var(--o)] pin:[translate:0_var(--y)]"
+    >
+      <div className={`${cond} justify-self-center w-[64px] md:w-[148px] overflow-hidden rounded-t-full rounded-b-xl border-4 md:border-[6px] border-[#181b1f] bg-white text-center font-extrabold`}>
+        <div className="border-b-4 md:border-b-[6px] border-[#181b1f] bg-[#f5b800] pt-4 pb-2 md:pt-[clamp(1rem,3.5dvh,1.75rem)] text-2xl md:text-5xl leading-none">{s.step}</div>
+        <div className="flex justify-center py-2.5 md:py-4"><Icon className="size-6 md:size-10" /></div>
+      </div>
+      <div className="rounded-2xl bg-white p-5 md:px-12 md:py-10">
+        <h3 className={`${cond} text-[length:clamp(1.6rem,min(5dvh,7vw),2.5rem)] font-bold leading-none mb-2`}>{s.title}</h3>
+        <p className="text-base md:text-xl text-[#525a62]">{s.desc}</p>
+      </div>
+    </motion.li>
+  );
+}
+
+// "drive": small and high up the road while ahead, bigger and lower as it passes.
+function RoadSign({ index, progress }: { index: number; progress: MotionValue<number> }) {
+  const s = howItWorks[index];
+  const Icon = stepIcons[index];
+  const { d, opacity } = useStep(index, progress);
+  const scale = useTransform(d, (v) => v > 0 ? 1 - Math.min(v, 0.5) * 1.4 : 1 + Math.min(-v, 0.5));
+  const y = useTransform(d, (v) => `${v > 0 ? -Math.min(v, 0.5) * 30 : Math.min(-v, 0.5) * 50}dvh`);
+
+  return (
+    <motion.li
+      style={{ "--o": opacity, "--s": scale, "--y": y } as MotionStyle}
+      className="flex flex-col items-center w-full max-w-[720px] justify-self-center pin:[grid-area:1/1] pin:[opacity:var(--o)] pin:[scale:var(--s)] pin:[translate:0_var(--y)]"
+    >
+      <div className="w-full overflow-hidden rounded-t-[56px] md:rounded-t-[88px] rounded-b-2xl border-4 md:border-[6px] border-[#181b1f] bg-white text-center shadow-[0_24px_50px_rgba(24,27,31,0.28)]">
+        <div className={`${cond} border-b-4 md:border-b-[6px] border-[#181b1f] bg-[#f5b800] pt-[clamp(0.6rem,1.8dvh,1rem)] pb-1.5 text-[length:clamp(2.5rem,min(8dvh,14vw),4.5rem)] font-extrabold leading-none`}>{s.step}</div>
+        <div className="px-5 md:px-10 py-[clamp(1rem,2.5dvh,1.75rem)]">
+          <Icon className="mx-auto mb-2 size-[clamp(2rem,4dvh,2.5rem)]" />
+          <h3 className={`${cond} text-[length:clamp(1.9rem,min(5.5dvh,8.5vw),3rem)] font-extrabold leading-none mb-2`}>{s.title}</h3>
+          <p className="text-[length:clamp(1rem,min(2.4dvh,4.4vw),1.25rem)] text-[#525a62] text-balance">{s.desc}</p>
+        </div>
+      </div>
+      <div className="flex w-full justify-between px-[18%]" aria-hidden="true">
+        <span className="w-3 md:w-5 h-[clamp(1.5rem,5dvh,3rem)] bg-[#8b949b]" />
+        <span className="w-3 md:w-5 h-[clamp(1.5rem,5dvh,3rem)] bg-[#8b949b]" />
+      </div>
+    </motion.li>
+  );
+}
 
 // ─── Demo Modal ───────────────────────────────────────────────────────────────
 
@@ -156,7 +338,7 @@ function DemoModal({ onClose }: { onClose: () => void }) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm"
+      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#181b1f]/70 backdrop-blur-sm"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
       <motion.div
@@ -164,88 +346,92 @@ function DemoModal({ onClose }: { onClose: () => void }) {
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 20 }}
         transition={{ duration: 0.25, ease: "easeOut" }}
-        className="relative w-full max-w-md bg-white rounded-2xl p-8 shadow-2xl border border-gray-100"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Book a Demo"
+        className="relative w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl bg-white shadow-2xl"
       >
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 p-2 rounded-full text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-all"
+          aria-label="Close"
+          className={`absolute top-4 right-4 p-2 rounded-lg transition-colors ${status === "success" ? "text-gray-500 hover:bg-black/5" : "text-white hover:bg-white/15"}`}
         >
           <X className="w-5 h-5" />
         </button>
 
         {status === "success" ? (
-          <div className="text-center py-6">
-            <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-amber-50 border border-amber-200 flex items-center justify-center">
-              <CheckCircle2 className="w-8 h-8 text-amber-500" />
+          <div className="text-center p-8 py-14">
+            <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-[#0d5f40] flex items-center justify-center">
+              <CheckCircle2 className="w-8 h-8 text-white" />
             </div>
-            <h3 className="text-2xl font-bold text-gray-900 mb-3">We&apos;ll be in touch!</h3>
-            <p className="text-gray-500 leading-relaxed">
+            <h3 className={`${cond} text-3xl font-bold mb-3`}>We&apos;ll be in touch!</h3>
+            <p className="text-[#525a62] leading-relaxed">
               Our team at{" "}
-              <span className="text-amber-600 font-medium">connect@deboistech.in</span>{" "}
+              <span className="text-[#0d5f40] font-semibold">connect@deboistech.in</span>{" "}
               will contact you within 24 hours.
             </p>
-            <button
-              onClick={onClose}
-              className="mt-8 px-6 py-3 rounded-xl font-semibold bg-gray-900 text-white hover:bg-gray-800 transition-colors"
-            >
+            <button onClick={onClose} className={`${btnGold} mt-8`}>
               Close
             </button>
           </div>
         ) : (
           <>
-            <div className="mb-8">
-              <h3 className="text-2xl font-bold text-gray-900 mb-2">Book a Demo</h3>
-              <p className="text-gray-500 text-sm">
+            <div className="bg-[#0d5f40] text-white px-8 py-7">
+              <h3 className={`${cond} text-3xl font-bold mb-1 pr-8`}>Book a Demo</h3>
+              <p className="text-white/80 text-sm">
                 Fill in your details and we&apos;ll schedule a personalised walkthrough.
               </p>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} className="space-y-4 p-8">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1.5">Your Name</label>
+                <label htmlFor="demo-name" className="block text-sm font-semibold mb-1.5">Your Name</label>
                 <input
+                  id="demo-name"
                   required
                   type="text"
                   placeholder="e.g. Rajesh Kumar"
                   value={form.full_name}
                   onChange={(e) => setForm({ ...form, full_name: e.target.value })}
-                  className="w-full px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 text-gray-900 placeholder-gray-400 focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-100 transition-all"
+                  className={field}
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1.5">Phone Number</label>
+                <label htmlFor="demo-phone" className="block text-sm font-semibold mb-1.5">Phone Number</label>
                 <div className="relative">
                   <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                   <input
+                    id="demo-phone"
                     required
                     type="tel"
                     placeholder="+91 98765 43210"
                     value={form.phone}
                     onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                    className="w-full pl-10 pr-4 py-3 rounded-xl bg-gray-50 border border-gray-200 text-gray-900 placeholder-gray-400 focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-100 transition-all"
+                    className={`${field} pl-10`}
                   />
                 </div>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1.5">Driving School Name</label>
+                <label htmlFor="demo-school" className="block text-sm font-semibold mb-1.5">Driving School Name</label>
                 <input
+                  id="demo-school"
                   required
                   type="text"
                   placeholder="e.g. Rudra Driving School"
                   value={form.school_name}
                   onChange={(e) => setForm({ ...form, school_name: e.target.value })}
-                  className="w-full px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 text-gray-900 placeholder-gray-400 focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-100 transition-all"
+                  className={field}
                 />
               </div>
 
               {status === "error" && (
-                <p className="text-red-500 text-sm">{errorMsg}</p>
+                <p className="text-red-600 text-sm">{errorMsg}</p>
               )}
 
               <button
                 type="submit"
                 disabled={status === "loading"}
-                className="w-full py-3.5 rounded-xl font-bold bg-gray-900 text-white hover:bg-gray-800 transition-all disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                className={`${btnGold} w-full disabled:opacity-60 disabled:cursor-not-allowed`}
               >
                 {status === "loading" ? (
                   <><Loader2 className="w-4 h-4 animate-spin" /> Submitting&hellip;</>
@@ -272,6 +458,29 @@ export default function LandingPage() {
   const [activeSection, setActiveSection] = useState("");
   const [showTopBtn, setShowTopBtn] = useState(false);
   const sectionsRef = useRef<string[]>(["features", "pricing", "faq"]);
+
+  // How It Works is pinned while scrolling: scroll position drives the road and which sign is in front.
+  // The `pin:` classes (globals.css) fall back to a plain list for reduced motion and very short screens.
+  const stepsRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({ target: stepsRef, offset: ["start 76px", "end end"] });
+  const reduceMotion = useReducedMotion();
+  const [animation, setAnimation] = useState(STEPS_ANIMATION);
+  // How It Works road: toward you in "drive", the same way the cards move in "slide"
+  const driveRoad = useTransform(scrollYProgress, (p) => reduceMotion ? "0px" : `${p * 1600}px`);
+  const slideRoad = useTransform(scrollYProgress, (p) => reduceMotion ? "0px" : `${-p * 1600}px`);
+  // Sideways roads move slower than the page, for depth
+  const { scrollY } = useScroll();
+  const stripRoad = useTransform(scrollY, (v) => reduceMotion ? "0px" : `${-v * 0.35}px`);
+  // The features card swings in on its right edge, lies flat to be read, then carries on to the back
+  const featuresRef = useRef<HTMLElement>(null);
+  const { scrollYProgress: turnProgress } = useScroll({ target: featuresRef, offset: ["start 85%", "start 20%"] });
+  const { scrollYProgress: leaveProgress } = useScroll({ target: featuresRef, offset: ["end 65%", "end 15%"] });
+  const flip = useTransform([turnProgress, leaveProgress], ([enter, leave]: number[]) => reduceMotion ? 0 : 90 * (1 - enter - leave));
+  // the spring evens out wheel steps; a big leap is a link or back-to-top jump, so it snaps
+  const smoothFlip = useSpring(flip, { stiffness: 170, damping: 28, mass: 0.6 });
+  useMotionValueEvent(flip, "change", (v) => { if (Math.abs(v - (flip.getPrevious() ?? v)) > 70) smoothFlip.jump(v); });
+  const pricingRef = useRef<HTMLElement>(null);
+  const { scrollYProgress: pricingProgress } = useScroll({ target: pricingRef, offset: ["start 76px", "end end"] });
 
   useEffect(() => {
     const handleScroll = () => {
@@ -311,63 +520,48 @@ export default function LandingPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdFaq) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdOrg) }} />
 
-      <AnimatePresence>
-        {demoOpen && <DemoModal onClose={() => setDemoOpen(false)} />}
-      </AnimatePresence>
+      <MotionConfig reducedMotion="user">
+      <div data-landing className={`${barlow.className} ${condensed.variable} min-h-screen bg-[#edf0f1] text-[#181b1f] selection:bg-[#f5b800] selection:text-[#181b1f]`}>
 
-      <div className="min-h-screen bg-white text-gray-900 font-sans selection:bg-amber-200 selection:text-amber-900">
+        <AnimatePresence>
+          {demoOpen && <DemoModal onClose={() => setDemoOpen(false)} />}
+        </AnimatePresence>
 
         {/* ─── Navbar ─── */}
-        <nav className={`fixed left-1/2 -translate-x-1/2 z-50 transition-all duration-500 rounded-2xl ${
-          scrolled
-            ? "top-3 w-[94%] max-w-6xl bg-white/90 backdrop-blur-xl shadow-[0_4px_30px_rgba(0,0,0,0.08)] border border-gray-200/60 py-2"
-            : "top-5 w-[94%] max-w-6xl bg-white shadow-[0_2px_20px_rgba(0,0,0,0.06)] border border-gray-100 py-2.5"
-        }`}>
-          <div className="px-5 md:px-8 flex items-center justify-between">
-            <div className="relative h-10 w-[120px] md:h-11 md:w-[170px]">
-              <Image src="/logo_icon.png" alt="MotoAdmin" fill className="object-contain object-left" priority />
+        <nav className={`fixed inset-x-0 top-0 z-50 bg-white transition-shadow ${scrolled ? "shadow-[0_4px_20px_rgba(24,27,31,0.14)]" : ""}`}>
+          <div className="max-w-[1248px] mx-auto h-[76px] px-4 sm:px-6 flex items-center justify-between">
+            <div className="relative h-11 w-[150px] md:w-[170px]">
+              <Image src="/logo_icon.png" alt="MotoAdmin" fill sizes="170px" className="object-contain object-left" priority />
             </div>
 
-            <div className="hidden md:flex items-center gap-1">
-              {[
-                { href: "#features", label: "Features", id: "features" },
-                { href: "#pricing", label: "Pricing", id: "pricing" },
-                { href: "#faq", label: "FAQ", id: "faq" },
-              ].map((link) => (
+            <div className="hidden md:flex items-center gap-8">
+              {navLinks.map((link) => (
                 <a
                   key={link.href}
                   href={link.href}
-                  className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-                    activeSection === link.id
-                      ? "text-amber-700 bg-amber-50"
-                      : "text-gray-500 hover:text-gray-900 hover:bg-gray-50"
-                  }`}
+                  className={`py-1 font-semibold border-b-4 transition-colors ${activeSection === link.id ? "border-[#f5b800]" : "border-transparent hover:border-[#f5b800]/50"}`}
                 >
                   {link.label}
                 </a>
               ))}
             </div>
 
-            <div className="hidden md:flex items-center gap-3">
-              <Link
-                href="/login"
-                className="text-sm font-medium text-gray-500 hover:text-gray-900 transition-colors px-3 py-2"
-              >
+            <div className="hidden md:flex items-center gap-5">
+              <Link href="/login" className="font-semibold hover:underline underline-offset-4">
                 Log In
               </Link>
-              <button
-                onClick={() => setDemoOpen(true)}
-                className="px-5 py-2 rounded-full text-sm font-semibold bg-gray-900 text-white hover:bg-gray-800 transition-all shadow-sm"
-              >
+              <button onClick={() => setDemoOpen(true)} className={`${btnGold} !border-2 !px-5 !py-2`}>
                 Book a Demo
               </button>
             </div>
 
             <button
-              className="md:hidden p-2 rounded-lg text-gray-500 hover:bg-gray-100 transition-all"
+              className="md:hidden p-2 rounded-lg hover:bg-gray-100"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              aria-label="Menu"
+              aria-expanded={mobileMenuOpen}
             >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
           </div>
 
@@ -380,22 +574,21 @@ export default function LandingPage() {
                 transition={{ type: "spring", stiffness: 300, damping: 30 }}
                 className="md:hidden overflow-hidden"
               >
-                <div className="px-5 pb-5 pt-3 flex flex-col gap-1 border-t border-gray-100 mt-2">
-                  {["Features", "Pricing", "FAQ"].map((label) => (
+                <div className="px-4 pb-5 pt-2 flex flex-col gap-1 border-t-2 border-[#edf0f1]">
+                  {navLinks.map((link) => (
                     <a
-                      key={label}
-                      href={`#${label.toLowerCase()}`}
+                      key={link.href}
+                      href={link.href}
                       onClick={() => setMobileMenuOpen(false)}
-                      className="text-base font-medium text-gray-600 py-2.5 px-3 rounded-lg hover:bg-gray-50 transition-all"
+                      className="font-semibold py-2.5 px-3 rounded-lg hover:bg-[#edf0f1]"
                     >
-                      {label}
+                      {link.label}
                     </a>
                   ))}
-                  <div className="h-px bg-gray-100 my-2" />
-                  <Link href="/login" className="text-base font-medium text-gray-600 py-2.5 px-3">Log In</Link>
+                  <Link href="/login" className="font-semibold py-2.5 px-3">Log In</Link>
                   <button
                     onClick={() => { setMobileMenuOpen(false); setDemoOpen(true); }}
-                    className="py-3 rounded-xl font-semibold bg-gray-900 text-white text-sm mt-1"
+                    className={`${btnGold} mt-1`}
                   >
                     Book a Demo
                   </button>
@@ -405,348 +598,274 @@ export default function LandingPage() {
           </AnimatePresence>
         </nav>
 
-        {/* ─── Hero ─── */}
-        <section className="relative pt-36 pb-20 md:pt-52 md:pb-32 overflow-hidden">
-          {/* Subtle warm radial glow */}
-          <div className="hero-bg-light" />
-
+        {/* ─── Hero: highway sign ─── */}
+        <header className="pt-[104px] md:pt-[120px]">
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: "easeOut" }}
-            className="relative max-w-4xl mx-auto px-6 text-center z-10"
+            transition={{ duration: 0.6, ease: "easeOut" }}
+            className="max-w-[1248px] mx-auto px-4 sm:px-6"
           >
+            <div className={`${sign} grid lg:grid-cols-[1fr_300px] gap-8 items-center px-6 py-10 md:px-12 md:py-14`}>
+              <div>
+                <h1 className={`${cond} text-[2.6rem] leading-[1.02] sm:text-6xl lg:text-[3.15rem] xl:text-[4.4rem] font-extrabold text-balance`}>
+                  The Smartest Way to Run
+                  <span className="block text-[#f5b800]">Your Driving School</span>
+                </h1>
+                <p className="mt-6 mb-8 max-w-xl text-lg md:text-xl text-[#e0efe8]">
+                  Manage customers, track documents, automate WhatsApp reminders, and grow revenue — all from one dashboard.
+                </p>
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <button onClick={() => setDemoOpen(true)} className={`${btnGold} !border-[#f5b800]`}>
+                    Book a Demo <ArrowRight className="w-4 h-4" />
+                  </button>
+                  <a href="#features" className={`${btn} border-white hover:bg-white/10`}>
+                    See Features
+                  </a>
+                </div>
+              </div>
 
-            <motion.h1
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              className="text-4xl sm:text-5xl md:text-7xl font-extrabold tracking-tight leading-[1.1] mb-6"
-            >
-              <span className="text-gray-900">The Smartest Way to Run</span>
-              <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-500 via-amber-600 to-orange-500 gradient-shimmer">
-                Your Driving School
-              </span>
-            </motion.h1>
-
-            <motion.p
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.6, delay: 0.4 }}
-              className="text-base md:text-lg text-gray-500 max-w-xl mx-auto mb-10 leading-relaxed"
-            >
-              Manage customers, track documents, automate WhatsApp reminders, and grow revenue — all from one dashboard.
-            </motion.p>
-
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.6 }}
-              className="flex flex-col sm:flex-row items-center justify-center gap-3"
-            >
-              <button
-                onClick={() => setDemoOpen(true)}
-                className="w-full sm:w-auto px-8 py-3.5 rounded-full font-bold bg-gray-900 text-white hover:bg-gray-800 shadow-lg shadow-gray-900/10 hover:shadow-xl hover:shadow-gray-900/15 transition-all hover:-translate-y-0.5 flex items-center justify-center gap-2"
-              >
-                Book a Demo <ArrowRight className="w-4 h-4" />
-              </button>
-              <a
-                href="#features"
-                className="w-full sm:w-auto px-8 py-3.5 rounded-full font-semibold border border-gray-200 text-gray-700 hover:bg-gray-50 hover:border-gray-300 transition-all text-center"
-              >
-                See Features
-              </a>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.5, delay: 0.8 }}
-              className="mt-8 flex items-center justify-center gap-6 flex-wrap text-sm text-gray-400"
-            >
-              <span className="flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-amber-500" />&#8377;999/month</span>
-              <span className="flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-amber-500" />No setup fees</span>
-              <span className="flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-amber-500" />WhatsApp alerts</span>
-            </motion.div>
+              <ul className={`${cond} border-t-4 lg:border-t-0 lg:border-l-4 border-white lg:pl-8 divide-y-2 divide-white/30 text-2xl md:text-3xl font-bold`}>
+                {["₹12,000/year", "No setup fees", "WhatsApp alerts"].map((item) => (
+                  <li key={item} className="flex items-center gap-3 py-5">
+                    <CheckCircle2 className="w-7 h-7 shrink-0 text-[#f5b800]" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="flex justify-between px-[14%]" aria-hidden="true">
+              <span className="w-4 h-12 bg-[#9aa2a8]" />
+              <span className="w-4 h-12 bg-[#9aa2a8]" />
+            </div>
           </motion.div>
+          <RoadStrip x={stripRoad} />
+        </header>
+
+        {/* ─── How It Works: one step on screen at a time (see STEPS_ANIMATION) ─── */}
+        {/* Section height minus one screen = scroll distance for the sequence: 65dvh per step change. */}
+        <section ref={stepsRef} className="relative pin:h-[calc(295dvh-76px)]">
+          <div className="py-14 md:py-24 pin:py-0 pin:sticky pin:top-[76px] pin:h-[calc(100dvh-76px)] pin:flex pin:flex-col pin:overflow-hidden">
+            <div className="relative z-10 px-4 text-center pin:pt-3 md:pin:pt-4">
+              <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+                <h2 className={`${cond} text-4xl md:text-6xl font-extrabold leading-none`}>How It Works</h2>
+                {SHOW_ANIMATION_TOGGLE && (
+                  <div role="group" aria-label="Animation style (testing)" className="flex overflow-hidden rounded-lg border-2 border-[#181b1f] text-sm font-bold capitalize">
+                    {(["slide", "drive"] as const).map((v) => (
+                      <button key={v} type="button" aria-pressed={animation === v} onClick={() => setAnimation(v)} className={`px-3 py-1 capitalize ${animation === v ? "bg-[#f5b800]" : "bg-white"}`}>
+                        {v}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+              <p className="mt-1 text-base md:text-lg text-[#525a62]">Four steps. No IT team needed.</p>
+            </div>
+
+            {animation === "drive" ? (
+              <div className="relative mt-6 pin:mt-2 pin:flex-1 pin:min-h-0">
+                {/* Ground, rails and road in perspective, all moving toward you */}
+                <div className="hidden pin:block absolute inset-x-0 bottom-0 h-[78%] overflow-hidden border-t-4 border-[#c9d0d4] [perspective:420px] [perspective-origin:50%_0]" aria-hidden="true">
+                  <motion.div style={{ backgroundPositionY: driveRoad }} className="roadside absolute bottom-0 left-1/2 -translate-x-1/2 flex h-[1400px] w-[250vw] justify-center origin-bottom [transform:rotateX(72deg)]">
+                    <motion.div style={{ backgroundPositionY: driveRoad }} className="rail-y w-6" />
+                    <motion.div style={{ backgroundPositionY: driveRoad }} className="lane-y w-[115vw] md:w-[76vw]" />
+                    <motion.div style={{ backgroundPositionY: driveRoad }} className="rail-y w-6" />
+                  </motion.div>
+                </div>
+
+                <ol className="relative grid md:grid-cols-2 gap-5 px-4 pin:h-full pin:grid-cols-1 pin:content-start pin:pt-[2dvh]">
+                  {howItWorks.map((s, i) => (
+                    <RoadSign key={s.step} index={i} progress={scrollYProgress} />
+                  ))}
+                </ol>
+              </div>
+            ) : (
+              <div className="relative mt-6 pin:mt-3 pin:flex-1 pin:min-h-0">
+                {/* Rough ground on both sides of the road, scrolling with it */}
+                <motion.div style={{ backgroundPositionY: slideRoad }} className="roadside absolute inset-0" aria-hidden="true" />
+                <div className="relative mx-auto max-w-[1248px] px-4 sm:px-6 pin:h-full">
+                  <div className="relative pin:h-full pin:overflow-hidden">
+                    <div className="absolute inset-y-0 left-[4px] w-[80px] md:left-[24px] md:w-[172px] flex" aria-hidden="true">
+                      <motion.div style={{ backgroundPositionY: slideRoad }} className="rail-y w-2 md:w-3" />
+                      <motion.div style={{ backgroundPositionY: slideRoad }} className="lane-y flex-1" />
+                      <motion.div style={{ backgroundPositionY: slideRoad }} className="rail-y w-2 md:w-3" />
+                    </div>
+                    <ol className="relative grid gap-4 pin:block pin:h-full">
+                      {howItWorks.map((s, i) => (
+                        <RoadRow key={s.step} index={i} progress={scrollYProgress} />
+                      ))}
+                    </ol>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
         </section>
 
-        {/* ─── Document Marquee ─── */}
-        <div className="border-y border-gray-100 bg-gray-50/50 py-4 overflow-hidden">
-          <div className="flex items-center gap-8 px-6 flex-wrap justify-center">
-            <span className="text-amber-600/70 uppercase tracking-[0.2em] text-[11px] font-bold">
-              Documents we track
-            </span>
-            {documents.map((doc, i) => (
-              <span key={i} className="flex items-center gap-2 text-sm text-gray-400">
-                <Shield className="w-3 h-3 text-amber-500/50" />
-                {doc}
-              </span>
-            ))}
+        {/* ─── Documents: road signs ─── */}
+        <section className="pb-14 md:pb-24">
+          <div className="max-w-[1248px] mx-auto px-4 sm:px-6">
+            <h2 className={h2}>Documents we track</h2>
+            <ul className="mt-10 grid grid-cols-4 lg:grid-cols-7 gap-3 md:gap-4 text-center">
+              {documents.map((doc, i) => (
+                <li key={doc}>
+                  <div aria-hidden="true" className={`${cond} grid aspect-square place-items-center rounded-2xl border-4 border-[#181b1f] bg-[#f5b800] p-1 text-2xl md:text-5xl font-extrabold`}>
+                    <span className="grid h-full w-full place-items-center rounded-[9px] border-[3px] border-[#181b1f]">{documentCodes[i]}</span>
+                  </div>
+                  <p className="mt-3 text-xs sm:text-sm md:text-base font-semibold leading-tight">{doc}</p>
+                </li>
+              ))}
+            </ul>
           </div>
-        </div>
+        </section>
 
-        {/* ─── Features ─── */}
-        <section id="features" className="py-24 relative">
-          <div className="max-w-6xl mx-auto px-6">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className="text-center max-w-2xl mx-auto mb-16"
-            >
-              <h2 className="text-3xl md:text-5xl font-bold mb-4 text-gray-900">
-                Everything You Need
-              </h2>
-              <p className="text-gray-500 text-base">
-                Built exclusively for driving school operators.
-              </p>
-            </motion.div>
+        {/* ─── Features: departure board ─── */}
+        <section ref={featuresRef} id="features" className="scroll-mt-24 pb-14 md:pb-24 overflow-x-clip">
+          <div className="max-w-[1248px] mx-auto px-4 sm:px-6">
+            <h2 className={h2}>Everything You Need</h2>
+            <p className="mt-3 text-lg md:text-xl text-[#525a62]">Built exclusively for driving school operators.</p>
 
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <motion.div style={{ rotateY: smoothFlip, originX: 1, originY: 0, transformPerspective: 3000, transformStyle: "preserve-3d" }} className="relative mt-10">
+            <span className="absolute inset-y-2.5 left-0 w-8 origin-left [transform:rotateY(90deg)] bg-linear-to-r from-[#737b83] to-[#1d2024]" aria-hidden="true" />
+            <span className="absolute inset-y-2.5 right-0 w-8 origin-right [transform:rotateY(-90deg)] bg-linear-to-l from-[#737b83] to-[#1d2024]" aria-hidden="true" />
+            <ul className="relative rounded-2xl bg-[#2a2d32] ring-1 ring-inset ring-white/15 shadow-[0_12px_0_#15171a,0_30px_44px_-8px_rgba(24,27,31,0.4)] px-5 md:px-10 py-2 text-white divide-y divide-white/15">
               {features.map((f, i) => (
-                <motion.div
-                  key={i}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
+                <motion.li
+                  key={f.title}
+                  initial={{ opacity: 0, x: -16 }}
+                  whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true }}
-                  transition={{ delay: i * 0.06, duration: 0.4 }}
-                  className="group p-6 rounded-2xl bg-white border border-gray-100 hover:border-amber-200 hover:shadow-lg hover:shadow-amber-500/5 transition-all duration-300 hover:-translate-y-0.5"
+                  transition={{ duration: 0.35, delay: i * 0.05 }}
+                  className="grid grid-cols-[44px_1fr] md:grid-cols-[56px_340px_1fr] items-center gap-x-4 gap-y-1 py-6"
                 >
-                  <div className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-100 flex items-center justify-center text-amber-600 mb-4 group-hover:bg-amber-100 group-hover:scale-105 transition-all">
-                    {f.icon}
-                  </div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">{f.title}</h3>
-                  <p className="text-sm text-gray-500 leading-relaxed">{f.desc}</p>
-                </motion.div>
+                  <span className="row-span-2 md:row-span-1 self-start md:self-center flex h-11 w-11 items-center justify-center rounded-lg bg-[#f5b800] text-[#181b1f]">{f.icon}</span>
+                  <h3 className={`${cond} text-2xl md:text-3xl font-bold text-[#f5b800]`}>{f.title}</h3>
+                  <p className="text-[#cfd4d9] md:text-lg">{f.desc}</p>
+                </motion.li>
               ))}
-            </div>
+            </ul>
+            </motion.div>
           </div>
         </section>
 
-        {/* ─── How It Works ─── */}
-        <section className="py-24 bg-gray-50/70 relative overflow-hidden">
-          <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: "radial-gradient(#d97706 1px, transparent 1px)", backgroundSize: "48px 48px" }} />
+        {/* ─── Pricing: one board, three places that fill one scroll at a time ─── */}
+        {/* The negative scroll margin makes the Pricing link land at the end of the sequence, all cards up. */}
+        <section ref={pricingRef} id="pricing" className="scroll-mt-24 pb-14 md:pb-24 pinboard:pb-0 pinboard:h-[calc(280dvh-76px)] pinboard:scroll-mt-[calc(76px-180dvh)]">
+          <div className="pinboard:sticky pinboard:top-[76px] pinboard:h-[calc(100dvh-76px)] pinboard:overflow-hidden">
+            <div className="max-w-[1248px] mx-auto px-4 sm:px-6">
+              <h2 className={`${h2} pinboard:pt-3 pinboard:text-5xl`}>Simple Pricing</h2>
+              <p className="mt-3 pinboard:mt-1 text-lg md:text-xl pinboard:text-base text-[#525a62]">Two ways to pay. No hidden fees, no feature paywalls.</p>
 
-          <div className="max-w-5xl mx-auto px-6 relative z-10">
-            <motion.div
-              initial={{ opacity: 0 }}
-              whileInView={{ opacity: 1 }}
-              viewport={{ once: true }}
-              className="text-center mb-16"
-            >
-              <h2 className="text-3xl md:text-5xl font-bold mb-4 text-gray-900">
-                How It Works
-              </h2>
-              <p className="text-gray-500 text-base">Three steps. No IT team needed.</p>
-            </motion.div>
-
-            <div className="grid md:grid-cols-3 gap-6 relative">
-              <div className="hidden md:block absolute top-[44px] left-[17%] right-[17%] h-px bg-gradient-to-r from-transparent via-amber-300 to-transparent" />
-
-              {howItWorks.map((s, i) => (
-                <motion.div
-                  key={i}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: i * 0.15, duration: 0.5 }}
-                  className="text-center"
-                >
-                  <div className="w-[72px] h-[72px] mx-auto rounded-2xl bg-white border-2 border-amber-300 flex items-center justify-center text-2xl font-bold text-amber-600 mb-5 shadow-lg shadow-amber-100">
-                    {s.step}
-                  </div>
-                  <h3 className="text-lg font-bold text-gray-900 mb-2">{s.title}</h3>
-                  <p className="text-sm text-gray-500 leading-relaxed max-w-[260px] mx-auto">{s.desc}</p>
-                </motion.div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ─── Pricing ─── */}
-        <section id="pricing" className="py-24 relative">
-          <div className="max-w-5xl mx-auto px-6">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className="text-center max-w-2xl mx-auto mb-16"
-            >
-              <h2 className="text-3xl md:text-5xl font-bold mb-4 text-gray-900">
-                Simple Pricing
-              </h2>
-              <p className="text-gray-500 text-base">
-                One flat rate. No hidden fees, no feature paywalls.
-              </p>
-            </motion.div>
-
-            <div className="grid md:grid-cols-2 gap-6 max-w-3xl mx-auto">
-              {/* Business Plan */}
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                whileHover={{ y: -4, transition: { duration: 0.2 } }}
-                className="relative p-8 rounded-2xl bg-white border-2 border-gray-900 overflow-hidden shadow-xl shadow-gray-900/5 hover:shadow-2xl hover:shadow-gray-900/10 transition-shadow"
-              >
-                <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-400 via-amber-500 to-orange-500" />
-                <div className="flex items-center gap-2 mb-5">
-                  <Zap className="w-4 h-4 text-amber-500" />
-                  <span className="text-xs font-bold text-amber-600 uppercase tracking-wider">Business</span>
-                </div>
-                <div className="text-4xl font-black text-gray-900 mb-1">
-                  &#8377;999<span className="text-lg text-gray-400 font-normal">/mo</span>
-                </div>
-                <p className="text-sm text-gray-500 mb-6">For a single driving school.</p>
-                <ul className="space-y-3 mb-8">
-                  {[
-                    "Full Customer CRM",
-                    "Document Tracking (All Types)",
-                    "WhatsApp Renewal Alerts",
-                    "Invoice & Billing",
-                    "Revenue Dashboard",
-                    "No Setup Fees",
-                  ].map((f, i) => (
-                    <li key={i} className="flex items-center gap-2.5 text-sm text-gray-600">
-                      <CheckCircle2 className="w-4 h-4 text-amber-500 shrink-0" />
-                      {f}
-                    </li>
-                  ))}
-                </ul>
-                <button
-                  onClick={() => setDemoOpen(true)}
-                  className="w-full py-3 rounded-xl font-bold bg-gray-900 text-white hover:bg-gray-800 transition-all"
-                >
-                  Book a Demo
-                </button>
-              </motion.div>
-
-              {/* Enterprise Plan */}
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: 0.1 }}
-                className="p-8 rounded-2xl bg-gray-50 border border-gray-200"
-              >
-                <div className="flex items-center gap-2 mb-5">
-                  <Building2 className="w-4 h-4 text-gray-400" />
-                  <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">Enterprise</span>
-                </div>
-                <div className="text-4xl font-black text-gray-900 mb-1">Custom</div>
-                <p className="text-sm text-gray-500 mb-6">For multi-branch chains.</p>
-                <ul className="space-y-3 mb-8">
-                  {[
-                    "Everything in Business",
-                    "Multiple Branch Management",
-                    "Super Admin Dashboard",
-                    "Full Data Isolation",
-                    "Custom Integrations",
-                    "Dedicated Account Manager",
-                  ].map((f, i) => (
-                    <li key={i} className="flex items-center gap-2.5 text-sm text-gray-500">
-                      <CheckCircle2 className="w-4 h-4 text-gray-300 shrink-0" />
-                      {f}
-                    </li>
-                  ))}
-                </ul>
-                <a
-                  href="mailto:connect@deboistech.in?subject=MotoAdmin Enterprise Enquiry"
-                  className="block w-full py-3 text-center rounded-xl font-semibold border border-gray-200 text-gray-700 hover:bg-gray-100 transition-colors"
-                >
-                  Contact Sales
-                </a>
-              </motion.div>
+              {/* Desktop keeps the board's earlier size; stacked on narrow screens it grows with the cards */}
+              <div className={`${sign} mt-12 pinboard:mt-4 lg:h-[727px] xl:h-[535px] grid lg:grid-cols-3 gap-4 lg:gap-5 p-4 lg:p-6`}>
+                {plans.map((plan, i) => {
+                  const cta = `${btn} mt-auto !py-2 hover:-translate-y-0.5 ${plan.button}`;
+                  return (
+                    <PlanSlot key={plan.name} index={i} progress={pricingProgress}>
+                      <div className={`flex h-full flex-col rounded-2xl p-5 ${plan.card}`}>
+                        <div className="flex items-center justify-between gap-2">
+                          <h3 className={`${cond} text-2xl xl:text-3xl font-bold leading-none`}>{plan.name}</h3>
+                          {plan.badge && <span className="shrink-0 rounded-full bg-[#181b1f] px-2 py-1 text-xs font-bold uppercase text-[#f5b800]">{plan.badge}</span>}
+                        </div>
+                        <p className="mt-1 opacity-80">{plan.tagline}</p>
+                        <p className={`${cond} mt-4 text-5xl font-extrabold leading-none ${plan.accent}`}>
+                          {plan.price}
+                          {plan.per && <span className="text-2xl">{plan.per}</span>}
+                        </p>
+                        <ul className="mt-5 mb-4 space-y-2">
+                          {plan.items.map((item) => (
+                            <li key={item} className="flex items-center gap-2.5">
+                              <CheckCircle2 className={`w-4 h-4 shrink-0 ${plan.accent}`} />
+                              {item}
+                            </li>
+                          ))}
+                        </ul>
+                        {plan.href ? (
+                          <a href={plan.href} className={cta}>Contact Sales</a>
+                        ) : (
+                          <button onClick={() => setDemoOpen(true)} className={cta}>Book a Demo</button>
+                        )}
+                      </div>
+                    </PlanSlot>
+                  );
+                })}
+              </div>
             </div>
           </div>
         </section>
 
         {/* ─── FAQ ─── */}
-        <section id="faq" className="py-24 bg-gray-50/70">
-          <div className="max-w-2xl mx-auto px-6">
-            <div className="text-center mb-14">
-              <h2 className="text-3xl md:text-5xl font-bold mb-4 text-gray-900">FAQ</h2>
-            </div>
+        <section id="faq" className="scroll-mt-24 pb-14 md:pb-24">
+          <div className="max-w-[1248px] mx-auto px-4 sm:px-6">
+            <h2 className={h2}>FAQ</h2>
 
-            <div className="space-y-3">
-              {faqs.map((faq, i) => (
-                <div
-                  key={i}
-                  className={`border ${openFaq === i ? "border-amber-200 bg-white shadow-md shadow-amber-50" : "border-gray-200 bg-white"} rounded-xl transition-all duration-300`}
-                >
-                  <button
-                    className="w-full px-5 py-4 text-left flex items-center justify-between text-sm font-medium text-gray-900"
-                    onClick={() => setOpenFaq(openFaq === i ? null : i)}
-                  >
-                    <span>{faq.q}</span>
-                    <ChevronDown className={`w-4 h-4 text-amber-500 transition-transform duration-300 shrink-0 ml-4 ${openFaq === i ? "rotate-180" : ""}`} />
-                  </button>
-                  <div className={`px-5 text-sm text-gray-500 leading-relaxed overflow-hidden transition-all duration-300 ${openFaq === i ? "max-h-56 pb-4 opacity-100" : "max-h-0 opacity-0"}`}>
-                    {faq.a}
-                  </div>
+            <div className="mt-10 grid md:grid-cols-2 items-start gap-4">
+              {[0, 1].map((col) => (
+                <div key={col} className="grid gap-4">
+                  {faqs.map((faq, i) => Math.floor(i / Math.ceil(faqs.length / 2)) === col && (
+                    <div key={faq.q} className={`rounded-2xl bg-white border-l-8 transition-colors ${openFaq === i ? "border-[#f5b800]" : "border-white"}`}>
+                      <button
+                        className={`${cond} w-full px-6 py-5 text-left flex items-center justify-between gap-4 text-xl md:text-2xl font-bold`}
+                        onClick={() => setOpenFaq(openFaq === i ? null : i)}
+                        aria-expanded={openFaq === i}
+                      >
+                        <span>{faq.q}</span>
+                        <ChevronDown className={`w-5 h-5 shrink-0 transition-transform duration-300 ${openFaq === i ? "rotate-180" : ""}`} />
+                      </button>
+                      <div className={`px-6 text-[#525a62] leading-relaxed overflow-hidden transition-all duration-300 ${openFaq === i ? "max-h-72 pb-6 opacity-100" : "max-h-0 opacity-0"}`}>
+                        {faq.a}
+                      </div>
+                    </div>
+                  ))}
                 </div>
               ))}
             </div>
           </div>
         </section>
 
-        {/* ─── Final CTA ─── */}
-        <section className="relative py-24 overflow-hidden bg-gray-900">
-          <div className="absolute inset-0 opacity-[0.04]" style={{ backgroundImage: "radial-gradient(#fbbf24 1px, transparent 1px)", backgroundSize: "32px 32px" }} />
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-amber-500/10 rounded-full blur-[120px] pointer-events-none" />
-
+        {/* ─── Final CTA: end of the road ─── */}
+        <RoadStrip x={stripRoad} />
+        <section className="bg-[#2a2d32] text-white text-center">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
-            className="relative max-w-3xl mx-auto px-6 text-center z-10"
+            className="max-w-3xl mx-auto px-6 pt-14 pb-20"
           >
-            <h2 className="text-3xl md:text-5xl font-bold mb-5 text-white">
-              Ready to grow your
-              <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 to-amber-500">driving school?</span>
+            <h2 className={`${cond} text-5xl md:text-7xl font-extrabold leading-none text-balance`}>
+              Ready to grow your <span className="text-[#f5b800]">driving school?</span>
             </h2>
-            <p className="text-base text-gray-400 mb-8 max-w-lg mx-auto">
+            <p className="mt-5 mb-9 text-lg md:text-xl text-[#c4cad1]">
               Stop managing customers on paper. Let MotoAdmin handle records, reminders, and revenue.
             </p>
-            <button
-              onClick={() => setDemoOpen(true)}
-              className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full font-bold bg-white text-gray-900 hover:bg-gray-100 shadow-xl shadow-black/20 transition-all hover:-translate-y-0.5"
-            >
+            <button onClick={() => setDemoOpen(true)} className={`${btnGold} !border-[#f5b800]`}>
               Book a Demo <ArrowRight className="w-5 h-5" />
             </button>
-            <p className="mt-4 text-xs text-gray-500">&#8377;999/month &middot; No setup fees &middot; Enterprise plans available</p>
+            <p className="mt-4 text-sm text-[#9aa2a8]">&#8377;12,000/year or &#8377;1,620/month &middot; No setup fees &middot; Enterprise plans available</p>
           </motion.div>
         </section>
 
         {/* ─── Footer ─── */}
-        <footer className="border-t border-gray-100 bg-white pt-12 pb-6">
-          <div className="max-w-6xl mx-auto px-6">
+        <footer className="bg-white pt-12 pb-6">
+          <div className="max-w-[1248px] mx-auto px-4 sm:px-6">
             <div className="flex flex-col md:flex-row justify-between items-center gap-6 mb-8">
-              <div className="relative h-9 w-[130px]">
-                <Image src="/logo_icon.png" alt="MotoAdmin" fill className="object-contain object-left" priority />
+              <div className="relative h-10 w-[150px]">
+                <Image src="/logo_icon.png" alt="MotoAdmin" fill sizes="150px" className="object-contain object-left" />
               </div>
-              <div className="flex gap-6 text-sm text-gray-400">
-                <a href="#features" className="hover:text-amber-600 transition-colors">Features</a>
-                <a href="#pricing" className="hover:text-amber-600 transition-colors">Pricing</a>
-                <a href="#faq" className="hover:text-amber-600 transition-colors">FAQ</a>
-                <Link href="/login" className="hover:text-amber-600 transition-colors">Log In</Link>
+              <div className="flex gap-7 font-semibold">
+                {navLinks.map((link) => (
+                  <a key={link.href} href={link.href} className="hover:underline underline-offset-4">{link.label}</a>
+                ))}
+                <Link href="/login" className="hover:underline underline-offset-4">Log In</Link>
               </div>
             </div>
 
-            <div className="flex flex-col md:flex-row justify-between items-center gap-3 text-xs text-gray-400 border-t border-gray-100 pt-6">
+            <div className="flex flex-col md:flex-row justify-between items-center gap-3 text-sm text-[#525a62] border-t-2 border-[#edf0f1] pt-6">
               <p>&#169; {year} MotoAdmin. All rights reserved.</p>
               <p>
                 A product by{" "}
-                <a
-                  href="https://deboistech.in"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-gray-500 hover:text-amber-600 transition-colors underline underline-offset-2"
-                >
+                <a href="https://deboistech.in" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
                   deboistech.in
                 </a>
               </p>
@@ -762,8 +881,8 @@ export default function LandingPage() {
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.8 }}
               transition={{ duration: 0.2 }}
-              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-              className="scroll-to-top"
+              onClick={() => window.scrollTo({ top: 0, behavior: "instant" })}
+              className="fixed bottom-6 right-6 z-40 flex h-11 w-11 items-center justify-center rounded-lg border-[3px] border-[#181b1f] bg-[#f5b800]"
               aria-label="Scroll to top"
             >
               <ChevronUp className="w-5 h-5" />
@@ -772,6 +891,7 @@ export default function LandingPage() {
         </AnimatePresence>
 
       </div>
+      </MotionConfig>
     </>
   );
 }

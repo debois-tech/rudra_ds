@@ -2,6 +2,10 @@
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
+/* Landing page scroll-pinned sequence: only when motion is fine and the screen is tall enough to hold it */
+@custom-variant pin (@media (min-height: 560px) and (prefers-reduced-motion: no-preference));
+/* Pricing pins only where its whole board fits on one screen */
+@custom-variant pinboard (@media (min-width: 1280px) and (min-height: 705px) and (prefers-reduced-motion: no-preference));
 
 @theme inline {
   --color-background: var(--background);
@@ -218,87 +222,31 @@
   transform: translateY(-1px);
 }
 
-/* Hero light background glow */
-@keyframes heroGlowLight {
-  0%, 100% { transform: translate(-50%, -40%) scale(1); opacity: 0.35; }
-  50%       { transform: translate(-50%, -40%) scale(1.08); opacity: 0.5; }
-}
+/* Landing page: menu links jump instantly, so only manual scrolling plays the How It Works sequence */
+html:has([data-landing]) { scroll-behavior: auto; }
 
-@keyframes heroGlowLight2 {
-  0%, 100% { transform: translate(20%, -40%) scale(1); opacity: 0.2; }
-  50%       { transform: translate(20%, -40%) scale(1.1); opacity: 0.35; }
+/* Landing page roads: rough ground, lane markings and guard rails. Scrolling shifts background-position. */
+.roadside {
+  background-color: #edf0f1;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='640' shape-rendering='crispEdges'%3E%3Cpath fill='%23969fa6' d='M152 404h4v4h-4zM72 548h12v4h-12zM88 548h4v4h-4zM96 548h12v4h-12zM372 596h12v4h-12zM388 596h4v4h-4zM396 596h12v4h-12zM516 216h12v4h-12zM532 216h4v4h-4zM540 216h12v4h-12zM68 244h4v4h-4zM80 244h4v4h-4zM564 432h12v4h-12zM580 432h4v4h-4zM588 432h12v4h-12zM576 124h12v4h-12zM592 124h4v4h-4zM600 124h12v4h-12zM596 60h8v4h-8zM612 60h24v4h-24zM224 44h12v4h-12zM240 44h4v4h-4zM248 44h12v4h-12zM136 296h12v4h-12zM152 296h4v4h-4zM144 552h4v4h-4zM156 552h4v4h-4zM584 312h12v4h-12zM600 312h4v4h-4zM608 312h12v4h-12zM184 104h12v4h-12zM200 104h4v4h-4zM208 508h12v4h-12zM224 508h4v4h-4zM436 320h12v4h-12zM452 320h4v4h-4zM304 252h4v4h-4zM304 536h12v4h-12zM320 536h4v4h-4zM348 456h4v4h-4zM360 456h4v4h-4zM72 120h4v4h-4zM428 168h12v4h-12zM444 168h4v4h-4z'/%3E%3C/svg%3E");
+  background-size: 640px 640px;
 }
-
-.hero-bg-light {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  overflow: hidden;
-  z-index: 0;
+.roadside-strip {
+  background-color: #edf0f1;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='80' shape-rendering='crispEdges'%3E%3Cpath fill='%23969fa6' d='M40 12h12v4h-12zM56 12h4v4h-4zM64 12h12v4h-12zM300 28h4v4h-4zM452 20h8v4h-8zM468 20h24v4h-24zM96 56h4v4h-4zM108 56h4v4h-4zM260 68h12v4h-12zM276 68h4v4h-4zM524 52h12v4h-12zM540 52h4v4h-4zM548 52h12v4h-12z'/%3E%3C/svg%3E");
+  background-size: 640px 80px;
 }
-
-.hero-bg-light::before {
-  content: "";
-  position: absolute;
-  top: 55%;
-  left: 50%;
-  width: 700px;
-  height: 500px;
-  background: radial-gradient(ellipse, #fef3c7 0%, #fde68a 30%, transparent 70%);
-  border-radius: 50%;
-  filter: blur(60px);
-  animation: heroGlowLight 10s ease-in-out infinite;
+.lane-x {
+  background: #2a2d32 linear-gradient(90deg, #f5b800 0 80px, transparent 80px 140px) repeat-x 0 50% / 140px 8px;
 }
-
-.hero-bg-light::after {
-  content: "";
-  position: absolute;
-  top: 20%;
-  right: -5%;
-  width: 300px;
-  height: 300px;
-  background: radial-gradient(circle, #fed7aa 0%, transparent 70%);
-  border-radius: 50%;
-  filter: blur(40px);
-  animation: heroGlowLight2 14s ease-in-out infinite;
+.lane-y {
+  background: #2a2d32 linear-gradient(180deg, #f5b800 0 120px, transparent 120px 240px) repeat-y 50% 0 / 10px 240px;
 }
-
-/* Animated gradient shimmer for hero text */
-@keyframes gradientShimmer {
-  0%   { background-position: 0% 50%; }
-  50%  { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
+.rail-x {
+  background: #aab1b7 linear-gradient(90deg, #5b636a 0 36px, transparent 36px 64px) repeat-x 0 50% / 64px 4px;
 }
-
-.gradient-shimmer {
-  background-size: 200% auto;
-  animation: gradientShimmer 6s ease-in-out infinite;
-}
-
-/* Scroll-to-top button */
-.scroll-to-top {
-  position: fixed;
-  bottom: 2rem;
-  right: 2rem;
-  z-index: 40;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: white;
-  border: 1px solid #e5e7eb;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #374151;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-.scroll-to-top:hover {
-  box-shadow: 0 6px 20px rgba(0,0,0,0.12);
-  transform: translateY(-2px);
-  color: #d97706;
-  border-color: #fde68a;
+.rail-y {
+  background: #aab1b7 linear-gradient(180deg, #5b636a 0 36px, transparent 36px 64px) repeat-y 50% 0 / 4px 64px;
 }
 
 /* Smooth scrollbar */
