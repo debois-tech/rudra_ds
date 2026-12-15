@@ -626,7 +626,7 @@ export default function LandingPage() {
               </div>
 
               <ul className={`${cond} border-t-4 lg:border-t-0 lg:border-l-4 border-white lg:pl-8 divide-y-2 divide-white/30 text-2xl md:text-3xl font-bold`}>
-                {["₹12,000/year", "No setup fees", "WhatsApp alerts"].map((item) => (
+                {["No setup fees", "WhatsApp alerts", "Easy Logging"].map((item) => (
                   <li key={item} className="flex items-center gap-3 py-5">
                     <CheckCircle2 className="w-7 h-7 shrink-0 text-[#f5b800]" />
                     {item}
