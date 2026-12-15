@@ -227,13 +227,6 @@ function PlanSlot({ index, progress, children }: { index: number; progress: Moti
   );
 }
 
-// ─── How It Works animation switch (code only) ────────────────────────────────
-// "slide": the road stays put and each step shifts up to replace the one before it.
-// "drive": first-person road, one big sign at a time coming toward you.
-const STEPS_ANIMATION = "slide" as "slide" | "drive";
-// Testing switch beside the "How It Works" heading. Dev server only; set to true to show it on a deploy.
-const SHOW_ANIMATION_TOGGLE = process.env.NODE_ENV !== "production";
-
 // ─── Road sign ───────────────────────────────────────────────────────────────
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
@@ -252,31 +245,7 @@ function useStep(index: number, progress: MotionValue<number>) {
   return { d, opacity };
 }
 
-// "slide": a milestone on the road with its card, moving vertically into the same spot.
-function RoadRow({ index, progress }: { index: number; progress: MotionValue<number> }) {
-  const s = howItWorks[index];
-  const Icon = stepIcons[index];
-  const { d, opacity } = useStep(index, progress);
-  const y = useTransform(d, (v) => `${Math.max(-0.5, Math.min(0.5, v)) * 70}%`);
-
-  return (
-    <motion.li
-      style={{ "--o": opacity, "--y": y } as MotionStyle}
-      className="grid grid-cols-[88px_1fr] md:grid-cols-[220px_1fr] items-center gap-x-3 md:gap-x-10 pin:absolute pin:inset-0 pin:pb-[12dvh] pin:[opacity:var(--o)] pin:[translate:0_var(--y)]"
-    >
-      <div className={`${cond} justify-self-center w-[64px] md:w-[148px] overflow-hidden rounded-t-full rounded-b-xl border-4 md:border-[6px] border-[#181b1f] bg-white text-center font-extrabold`}>
-        <div className="border-b-4 md:border-b-[6px] border-[#181b1f] bg-[#f5b800] pt-4 pb-2 md:pt-[clamp(1rem,3.5dvh,1.75rem)] text-2xl md:text-5xl leading-none">{s.step}</div>
-        <div className="flex justify-center py-2.5 md:py-4"><Icon className="size-6 md:size-10" /></div>
-      </div>
-      <div className="rounded-2xl bg-white p-5 md:px-12 md:py-10">
-        <h3 className={`${cond} text-[length:clamp(1.6rem,min(5dvh,7vw),2.5rem)] font-bold leading-none mb-2`}>{s.title}</h3>
-        <p className="text-base md:text-xl text-[#525a62]">{s.desc}</p>
-      </div>
-    </motion.li>
-  );
-}
-
-// "drive": small and high up the road while ahead, bigger and lower as it passes.
+// Small and high up the road while ahead, bigger and lower as it passes.
 function RoadSign({ index, progress }: { index: number; progress: MotionValue<number> }) {
   const s = howItWorks[index];
   const Icon = stepIcons[index];
@@ -404,7 +373,7 @@ function DemoModal({ onClose }: { onClose: () => void }) {
                     id="demo-phone"
                     required
                     type="tel"
-                    placeholder="+91 98765 43210"
+                    placeholder="+91 XXXXX XXXXX"
                     value={form.phone}
                     onChange={(e) => setForm({ ...form, phone: e.target.value })}
                     className={`${field} pl-10`}
@@ -431,7 +400,7 @@ function DemoModal({ onClose }: { onClose: () => void }) {
               <button
                 type="submit"
                 disabled={status === "loading"}
-                className={`${btnGold} w-full disabled:opacity-60 disabled:cursor-not-allowed`}
+                className={`${btnGold} !border-[#f5b800] w-full disabled:opacity-60 disabled:cursor-not-allowed`}
               >
                 {status === "loading" ? (
                   <><Loader2 className="w-4 h-4 animate-spin" /> Submitting&hellip;</>
@@ -464,10 +433,8 @@ export default function LandingPage() {
   const stepsRef = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: stepsRef, offset: ["start 76px", "end end"] });
   const reduceMotion = useReducedMotion();
-  const [animation, setAnimation] = useState(STEPS_ANIMATION);
-  // How It Works road: toward you in "drive", the same way the cards move in "slide"
+  // How It Works road: comes toward you as you scroll
   const driveRoad = useTransform(scrollYProgress, (p) => reduceMotion ? "0px" : `${p * 1600}px`);
-  const slideRoad = useTransform(scrollYProgress, (p) => reduceMotion ? "0px" : `${-p * 1600}px`);
   // Sideways roads move slower than the page, for depth
   const { scrollY } = useScroll();
   const stripRoad = useTransform(scrollY, (v) => reduceMotion ? "0px" : `${-v * 0.35}px`);
@@ -642,63 +609,31 @@ export default function LandingPage() {
           <RoadStrip x={stripRoad} />
         </header>
 
-        {/* ─── How It Works: one step on screen at a time (see STEPS_ANIMATION) ─── */}
+        {/* ─── How It Works: one sign at a time, driving down the road as you scroll ─── */}
         {/* Section height minus one screen = scroll distance for the sequence: 65dvh per step change. */}
         <section ref={stepsRef} className="relative pin:h-[calc(295dvh-76px)]">
           <div className="py-14 md:py-24 pin:py-0 pin:sticky pin:top-[76px] pin:h-[calc(100dvh-76px)] pin:flex pin:flex-col pin:overflow-hidden">
             <div className="relative z-10 px-4 text-center pin:pt-3 md:pin:pt-4">
-              <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
-                <h2 className={`${cond} text-4xl md:text-6xl font-extrabold leading-none`}>How It Works</h2>
-                {SHOW_ANIMATION_TOGGLE && (
-                  <div role="group" aria-label="Animation style (testing)" className="flex overflow-hidden rounded-lg border-2 border-[#181b1f] text-sm font-bold capitalize">
-                    {(["slide", "drive"] as const).map((v) => (
-                      <button key={v} type="button" aria-pressed={animation === v} onClick={() => setAnimation(v)} className={`px-3 py-1 capitalize ${animation === v ? "bg-[#f5b800]" : "bg-white"}`}>
-                        {v}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
+              <h2 className={`${cond} text-4xl md:text-6xl font-extrabold leading-none`}>How It Works</h2>
               <p className="mt-1 text-base md:text-lg text-[#525a62]">Four steps. No IT team needed.</p>
             </div>
 
-            {animation === "drive" ? (
-              <div className="relative mt-6 pin:mt-2 pin:flex-1 pin:min-h-0">
-                {/* Ground, rails and road in perspective, all moving toward you */}
-                <div className="hidden pin:block absolute inset-x-0 bottom-0 h-[78%] overflow-hidden border-t-4 border-[#c9d0d4] [perspective:420px] [perspective-origin:50%_0]" aria-hidden="true">
-                  <motion.div style={{ backgroundPositionY: driveRoad }} className="roadside absolute bottom-0 left-1/2 -translate-x-1/2 flex h-[1400px] w-[250vw] justify-center origin-bottom [transform:rotateX(72deg)]">
-                    <motion.div style={{ backgroundPositionY: driveRoad }} className="rail-y w-6" />
-                    <motion.div style={{ backgroundPositionY: driveRoad }} className="lane-y w-[115vw] md:w-[76vw]" />
-                    <motion.div style={{ backgroundPositionY: driveRoad }} className="rail-y w-6" />
-                  </motion.div>
-                </div>
+            <div className="relative mt-6 pin:mt-2 pin:flex-1 pin:min-h-0">
+              {/* Ground, rails and road in perspective, all moving toward you */}
+              <div className="hidden pin:block absolute inset-x-0 bottom-0 h-[78%] overflow-hidden border-t-4 border-[#c9d0d4] [perspective:420px] [perspective-origin:50%_0]" aria-hidden="true">
+                <motion.div style={{ backgroundPositionY: driveRoad }} className="roadside absolute bottom-0 left-1/2 -translate-x-1/2 flex h-[1400px] w-[250vw] justify-center origin-bottom [transform:rotateX(72deg)]">
+                  <motion.div style={{ backgroundPositionY: driveRoad }} className="rail-y w-6" />
+                  <motion.div style={{ backgroundPositionY: driveRoad }} className="lane-y w-[115vw] md:w-[76vw]" />
+                  <motion.div style={{ backgroundPositionY: driveRoad }} className="rail-y w-6" />
+                </motion.div>
+              </div>
 
-                <ol className="relative grid md:grid-cols-2 gap-5 px-4 pin:h-full pin:grid-cols-1 pin:content-start pin:pt-[2dvh]">
-                  {howItWorks.map((s, i) => (
-                    <RoadSign key={s.step} index={i} progress={scrollYProgress} />
-                  ))}
-                </ol>
-              </div>
-            ) : (
-              <div className="relative mt-6 pin:mt-3 pin:flex-1 pin:min-h-0">
-                {/* Rough ground on both sides of the road, scrolling with it */}
-                <motion.div style={{ backgroundPositionY: slideRoad }} className="roadside absolute inset-0" aria-hidden="true" />
-                <div className="relative mx-auto max-w-[1248px] px-4 sm:px-6 pin:h-full">
-                  <div className="relative pin:h-full pin:overflow-hidden">
-                    <div className="absolute inset-y-0 left-[4px] w-[80px] md:left-[24px] md:w-[172px] flex" aria-hidden="true">
-                      <motion.div style={{ backgroundPositionY: slideRoad }} className="rail-y w-2 md:w-3" />
-                      <motion.div style={{ backgroundPositionY: slideRoad }} className="lane-y flex-1" />
-                      <motion.div style={{ backgroundPositionY: slideRoad }} className="rail-y w-2 md:w-3" />
-                    </div>
-                    <ol className="relative grid gap-4 pin:block pin:h-full">
-                      {howItWorks.map((s, i) => (
-                        <RoadRow key={s.step} index={i} progress={scrollYProgress} />
-                      ))}
-                    </ol>
-                  </div>
-                </div>
-              </div>
-            )}
+              <ol className="relative grid md:grid-cols-2 gap-5 px-4 pin:h-full pin:grid-cols-1 pin:content-start pin:pt-[2dvh]">
+                {howItWorks.map((s, i) => (
+                  <RoadSign key={s.step} index={i} progress={scrollYProgress} />
+                ))}
+              </ol>
+            </div>
           </div>
         </section>
 
