@@ -13,6 +13,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { FILTER_TRIGGER_CLASS, FILTER_ITEM_CLASS } from '@/lib/ui-constants';
 import { smoothReveal } from '@/lib/utils';
+import { customerSchema } from '@/lib/customer-schema';
 import Link from 'next/link';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
@@ -104,6 +105,15 @@ export default function CustomerDetailPage() {
   }, [id]);
 
   async function handleSave() {
+    // Only fields being changed are checked, so an old imported record with an odd value can still be edited.
+    const invalid = customerSchema.safeParse(editForm).error?.issues.find(issue => {
+      const field = issue.path[0] as keyof typeof editForm;
+      return editForm[field] !== (customer?.[field] || '');
+    });
+    if (invalid) {
+      toast.error(invalid.message);
+      return;
+    }
     setSaving(true);
     try {
       const updated = await customerApi.update(id, editForm);

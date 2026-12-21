@@ -78,7 +78,9 @@ export default function DashboardPage() {
     const days = expired ? expDays : upDays;
     const setDays = expired ? setExpDays : setUpDays;
     const presets = expiryPresets(expired);
-    const expiryKey = `${expired ? 'expired' : 'upcoming'}:${days}:${expirySort}`;
+    const [expiryFailed, setExpiryFailed] = useState(false);
+    const [expiryRetry, setExpiryRetry] = useState(0); // bumping it reloads the list
+    const expiryKey = `${expired ? 'expired' : 'upcoming'}:${days}:${expirySort}:${expiryRetry}`;
     const [loadedExpiryKey, setLoadedExpiryKey] = useState<string | null>(null);
     const expiryLoading = loadedExpiryKey !== expiryKey; // true until the list for the current window arrives
 
@@ -125,11 +127,12 @@ export default function DashboardPage() {
         dashboardApi.getExpiringDocuments(filter, { limit: CARD_LIMIT, sort: expirySort }).then(({ rows, total }) => {
             if (cancelled) return;
             setExpiringDocs(rows);
+            setExpiryFailed(false);
             setExpiringTotal(total);
             setLoadedExpiryKey(expiryKey);
         }).catch(error => {
             console.error('Dashboard expiry error:', error);
-            if (!cancelled) { setExpiringDocs([]); setExpiringTotal(0); setLoadedExpiryKey(expiryKey); } // don't spin forever on error
+            if (!cancelled) { setExpiringDocs([]); setExpiringTotal(0); setExpiryFailed(true); setLoadedExpiryKey(expiryKey); } // don't spin forever on error
         });
         return () => { cancelled = true; };
     }, [expired, days, expirySort, expiryKey]);
@@ -270,6 +273,17 @@ export default function DashboardPage() {
                                 </div>
                             ))}
                         </div>
+                    </div>
+                ) : expiryFailed ? (
+                    <div className="text-center py-10 px-6" role="alert">
+                        <div className="w-12 h-12 mx-auto mb-3 rounded-2xl bg-red-50 flex items-center justify-center">
+                            <AlertTriangle className="h-5 w-5 text-red-500" />
+                        </div>
+                        <h3 className="text-xl font-extrabold text-slate-900 mb-1">Couldn&apos;t load documents</h3>
+                        <p className="text-sm text-slate-500 mb-4">Check your connection and try again.</p>
+                        <Button type="button" size="sm" className="rounded-[10px] px-4" onClick={() => setExpiryRetry(n => n + 1)}>
+                            Try again
+                        </Button>
                     </div>
                 ) : expiringDocs.length === 0 ? (
                     <div className="text-center py-10 px-6">

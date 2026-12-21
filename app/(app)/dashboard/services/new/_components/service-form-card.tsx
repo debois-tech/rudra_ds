@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { DateTimePicker } from '@/components/ui/date-time-picker';
 import { toast } from 'sonner';
 import { getErrorMessage, logClientError } from '@/lib/error-message';
+import { isoDay } from '@/lib/utils';
 
 export type Category = 'vehicle' | 'licence';
 
@@ -33,7 +34,7 @@ const VEHICLE_TYPE_LICENCE: VehicleTypeLicence[] = [
   'FLIFT', 'LDRXCV', 'INVCGZ', 'TRANS', 'PSVBUS', 'CNEQP', 'LMV-TR', 'CONDUCTOR'
 ];
 
-const today = () => new Date().toISOString().split('T')[0];
+const today = () => isoDay(new Date());
 
 function parseCost(raw: string): number {
   const parsed = parseFloat(raw.replace(/[^0-9.]/g, ''));

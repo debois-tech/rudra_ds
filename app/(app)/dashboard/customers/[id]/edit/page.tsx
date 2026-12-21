@@ -6,7 +6,8 @@ import { customerApi } from '@/lib/api';
 import type { Customer } from '@/lib/types';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod';
+import type * as z from 'zod';
+import { customerSchema } from '@/lib/customer-schema';
 import { ArrowLeft, Loader2, Save, User } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -25,16 +26,7 @@ import {
 import { toast } from "sonner";
 import Link from 'next/link';
 
-const formSchema = z.object({
-    c_name: z.string().min(2, { message: "Name must be at least 2 characters." }),
-    c_mobile: z.string().regex(/^[0-9]{10}$/, { message: "Mobile number must be exactly 10 digits." }),
-    c_whatsapp: z.string().regex(/^[0-9]{10}$/, { message: "WhatsApp number must be 10 digits." }).optional().or(z.literal('')),
-    c_email: z.string().email({ message: "Invalid email address." }).optional().or(z.literal('')),
-    c_address: z.string().optional(),
-    c_dob: z.string().optional(),
-});
-
-type FormData = z.infer<typeof formSchema>;
+type FormData = z.infer<typeof customerSchema>;
 
 const LABEL_CLASS = 'text-xs font-semibold uppercase tracking-wider text-slate-500';
 const INPUT_CLASS = 'h-11 rounded-[10px]';
@@ -49,7 +41,7 @@ export default function EditCustomerPage() {
     const [customer, setCustomer] = useState<Customer | null>(null);
 
     const form = useForm<FormData>({
-        resolver: zodResolver(formSchema),
+        resolver: zodResolver(customerSchema),
         defaultValues: {
             c_name: "",
             c_mobile: "",

@@ -1,6 +1,7 @@
 'use client';
 
 import { Suspense, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { customerApi, vehicleApi, serviceTypeApi, serviceApi, normPlate } from '@/lib/api';
 import type {
@@ -188,8 +189,22 @@ function NewServicePageContent() {
         if (!cancelled) setSearching(false);
       }
     }, 300);
-    return () => { cancelled = true; clearTimeout(t); };
+    return () => { cancelled = true; clearTimeout(t); setSearching(false); };
   }, [custName, custMobile, custCarNumber, lastEdited]);
+
+  // While services are being saved, nothing else (nav included) can be clicked, focused or typed
+  // into, and closing or reloading the tab asks first. The overlay below sits outside the inert app.
+  useEffect(() => {
+    if (!submittingCart) return;
+    const app = document.querySelector<HTMLElement>('[data-road]');
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    if (app) app.inert = true;
+    window.addEventListener('beforeunload', warn);
+    return () => {
+      if (app) app.inert = false;
+      window.removeEventListener('beforeunload', warn);
+    };
+  }, [submittingCart]);
 
   // Existing customer picked from the dropdown — autofill everything else,
   // no re-typing.
@@ -704,6 +719,20 @@ function NewServicePageContent() {
           </div>
         )}
       </div>
+      {submittingCart && createPortal(
+        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-900/50 p-4" role="alertdialog" aria-modal="true" aria-label="Saving services">
+          <div className="road-panel flex w-full max-w-xs flex-col items-center gap-3 p-6 text-center">
+            <div aria-hidden="true" className="w-44 overflow-hidden rounded-md">
+              <div className="rail-x h-1.5" />
+              <div className="lane-x road-loader h-8" />
+              <div className="rail-x h-1.5" />
+            </div>
+            <p className="text-base font-bold text-slate-900">Saving services…</p>
+            <p className="text-sm text-slate-500">Please wait and keep this page open.</p>
+          </div>
+        </div>,
+        document.body,
+      )}
     </div>
   );
 }
