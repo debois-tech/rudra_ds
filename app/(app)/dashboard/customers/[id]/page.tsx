@@ -1,13 +1,13 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams } from 'next/navigation';
 import { customerApi, vehicleApi, serviceApi, buildRenewUrl } from '@/lib/api';
 import type { Customer, Vehicle, ServiceOverview } from '@/lib/types';
-import { ArrowLeft, Edit2, Car, Wrench, Trash2, Loader2, Save, X, Plus, User, Phone, Mail, MapPin, Calendar, Clock, RefreshCw, Search } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ArrowLeft, Edit2, Car, Wrench, Loader2, Save, X, Plus, User, Phone, Mail, MapPin, Calendar, Clock, RefreshCw, Search } from 'lucide-react';
 import { StatusBadge } from '../../overview/_components/badges';
 import { Button } from '@/components/ui/button';
+import { PageHeader } from '@/components/page-header';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -18,9 +18,17 @@ import { format } from 'date-fns';
 import { toast } from 'sonner';
 import { DateTimePicker } from '@/components/ui/date-time-picker';
 
+const SIGN_BTN_CLASS = 'road-sign-btn rounded-[10px] hover:bg-white/10 hover:text-white focus-visible:ring-white';
+const FIELD_LABEL_CLASS = 'text-[11px] uppercase tracking-wider font-semibold text-slate-500';
+const FIELD_CLASS = 'mt-1 rounded-[10px]';
+const PANEL_HEADER_CLASS = 'flex flex-wrap items-center justify-between gap-2 border-b-2 border-slate-100 px-5 py-4';
+const PANEL_TITLE_CLASS = 'flex items-center gap-2 text-xl font-extrabold leading-none';
+const COUNT_CLASS = 'rounded-full bg-slate-100 px-2 py-0.5 font-[family-name:var(--font-road)] text-xs font-semibold text-slate-600';
+const SEARCH_BOX_CLASS = 'flex items-center gap-2 border-2 border-slate-200 rounded-[10px] px-3 py-1.5 min-w-0 focus-within:ring-2 focus-within:ring-emerald-600/25 focus-within:border-emerald-600 transition-colors';
+const SMALL_BTN_CLASS = 'rounded-lg border-slate-200 text-slate-600 hover:bg-amber-50 hover:text-amber-800 hover:border-amber-400';
+
 export default function CustomerDetailPage() {
   const params = useParams();
-  const router = useRouter();
   const id = params.id as string;
 
   const [customer, setCustomer] = useState<Customer | null>(null);
@@ -111,16 +119,16 @@ export default function CustomerDetailPage() {
   if (loading) {
     return (
       <div className="flex justify-center items-center py-40">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-amber-500" />
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-emerald-600" />
       </div>
     );
   }
 
   if (!customer) {
     return (
-      <div className="text-center py-40 bg-white rounded-2xl shadow-sm border border-slate-200">
+      <div className="road-panel text-center py-40">
          <User className="h-12 w-12 text-slate-300 mx-auto mb-4" />
-         <h2 className="text-xl font-bold text-slate-700">Customer not found</h2>
+         <h2 className="text-2xl font-extrabold text-slate-700">Customer not found</h2>
       </div>
     );
   }
@@ -128,73 +136,70 @@ export default function CustomerDetailPage() {
   return (
     <div className="max-w-5xl mx-auto space-y-6">
       {/* Header View */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 py-2 border-b border-slate-200 pb-6">
-        <div className="flex items-center gap-4">
-          <Link href="/dashboard/customers">
-            <Button variant="outline" size="icon" className="h-10 w-10 rounded-full border-slate-200 text-slate-500 hover:text-slate-900 shadow-sm">
+      <PageHeader
+        title={customer.c_name}
+        subtitle={<span className="font-semibold uppercase tracking-wide">ID: <span className="rounded bg-white px-1.5 py-0.5 font-mono font-bold text-slate-900">{customer.c_registration_id}</span></span>}
+        back={
+          <Button asChild variant="ghost" size="icon" className={`${SIGN_BTN_CLASS} h-10 w-10 rounded-full`}>
+            <Link href="/dashboard/customers" aria-label="Back to customers">
               <ArrowLeft className="h-5 w-5" />
-            </Button>
-          </Link>
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">{customer.c_name}</h1>
-            <p className="text-sm font-medium text-slate-500 mt-1 uppercase tracking-wide">ID: <span className="font-mono text-slate-700 bg-slate-100 px-1.5 py-0.5 rounded">{customer.c_registration_id}</span></p>
-          </div>
-        </div>
-        <div className="flex gap-2">
-          {!editing && (
-            <Button variant="outline" onClick={() => setEditing(true)} className="rounded-xl h-10 px-5 font-medium border-slate-200 hover:bg-slate-50">
-              <Edit2 className="h-4 w-4 mr-2" /> Edit Profile
-            </Button>
-          )}
+            </Link>
+          </Button>
+        }
+      >
+        {!editing && (
+          <Button variant="ghost" onClick={() => setEditing(true)} className={`${SIGN_BTN_CLASS} h-10 px-5`}>
+            <Edit2 className="h-4 w-4 mr-2" /> Edit Profile
+          </Button>
+        )}
+        <Button asChild className="rounded-[10px] h-10 px-5 focus-visible:ring-white">
           <Link href={`/dashboard/services/new?customer=${customer.c_id}`}>
-            <Button className="bg-gradient-to-r from-amber-400 to-amber-600 hover:from-amber-500 hover:to-amber-700 text-black rounded-xl h-10 px-5 font-medium shadow-sm border border-amber-600/20">
-              <Wrench className="h-4 w-4 mr-2" /> Give Service
-            </Button>
+            <Wrench className="h-4 w-4 mr-2" /> Give Service
           </Link>
-        </div>
-      </div>
+        </Button>
+      </PageHeader>
 
-      <div className="grid md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {/* Personal Details - LHS */}
         <div className="md:col-span-1 space-y-6">
-          <Card className="rounded-2xl shadow-sm border-slate-200 overflow-hidden">
-            <CardHeader className="bg-white border-b border-slate-100 pb-3 pt-5 px-6">
-              <CardTitle className="text-lg">Contact Info</CardTitle>
-            </CardHeader>
-            <CardContent className="p-6">
+          <div className="road-panel overflow-hidden">
+            <div className={PANEL_HEADER_CLASS}>
+              <h2 className={PANEL_TITLE_CLASS}>Contact Info</h2>
+            </div>
+            <div className="p-5">
               {editing ? (
                 <div className="space-y-4">
                   <div className="space-y-3">
                     <div>
-                      <label className="text-[11px] uppercase tracking-wider font-semibold text-slate-500">Full Name</label>
-                      <Input className="mt-1 bg-slate-50 focus-visible:ring-amber-200 border-slate-200 rounded-lg" value={editForm.c_name} onChange={e => setEditForm({ ...editForm, c_name: e.target.value })} />
+                      <label className={FIELD_LABEL_CLASS}>Full Name</label>
+                      <Input className={FIELD_CLASS} value={editForm.c_name} onChange={e => setEditForm({ ...editForm, c_name: e.target.value })} />
                     </div>
                     <div>
-                      <label className="text-[11px] uppercase tracking-wider font-semibold text-slate-500">Mobile</label>
-                      <Input className="mt-1 bg-slate-50 focus-visible:ring-amber-200 border-slate-200 rounded-lg" value={editForm.c_mobile} onChange={e => setEditForm({ ...editForm, c_mobile: e.target.value.replace(/\D/g, '').slice(0, 10) })} maxLength={10} />
+                      <label className={FIELD_LABEL_CLASS}>Mobile</label>
+                      <Input className={FIELD_CLASS} value={editForm.c_mobile} onChange={e => setEditForm({ ...editForm, c_mobile: e.target.value.replace(/\D/g, '').slice(0, 10) })} maxLength={10} />
                     </div>
                     <div>
-                      <label className="text-[11px] uppercase tracking-wider font-semibold text-slate-500">WhatsApp</label>
-                      <Input className="mt-1 bg-slate-50 focus-visible:ring-amber-200 border-slate-200 rounded-lg" value={editForm.c_whatsapp} onChange={e => setEditForm({ ...editForm, c_whatsapp: e.target.value })} maxLength={10} />
+                      <label className={FIELD_LABEL_CLASS}>WhatsApp</label>
+                      <Input className={FIELD_CLASS} value={editForm.c_whatsapp} onChange={e => setEditForm({ ...editForm, c_whatsapp: e.target.value })} maxLength={10} />
                     </div>
                     <div>
-                      <label className="text-[11px] uppercase tracking-wider font-semibold text-slate-500">Email</label>
-                      <Input className="mt-1 bg-slate-50 focus-visible:ring-amber-200 border-slate-200 rounded-lg" value={editForm.c_email} onChange={e => setEditForm({ ...editForm, c_email: e.target.value })} type="email" />
+                      <label className={FIELD_LABEL_CLASS}>Email</label>
+                      <Input className={FIELD_CLASS} value={editForm.c_email} onChange={e => setEditForm({ ...editForm, c_email: e.target.value })} type="email" />
                     </div>
                     <div>
-                      <label className="text-[11px] uppercase tracking-wider font-semibold text-slate-500">Date of Birth</label>
+                      <label className={FIELD_LABEL_CLASS}>Date of Birth</label>
                       <DateTimePicker value={editForm.c_dob} onChange={value => setEditForm({ ...editForm, c_dob: value })} />
                     </div>
                     <div>
-                      <label className="text-[11px] uppercase tracking-wider font-semibold text-slate-500">Address</label>
-                      <Textarea className="mt-1 bg-slate-50 focus-visible:ring-amber-200 border-slate-200 rounded-lg" value={editForm.c_address} onChange={e => setEditForm({ ...editForm, c_address: e.target.value })} rows={2} />
+                      <label className={FIELD_LABEL_CLASS}>Address</label>
+                      <Textarea className={FIELD_CLASS} value={editForm.c_address} onChange={e => setEditForm({ ...editForm, c_address: e.target.value })} rows={2} />
                     </div>
                   </div>
                   <div className="flex gap-2 pt-2">
-                    <Button onClick={handleSave} disabled={saving} className="bg-gradient-to-r from-amber-400 to-amber-600 hover:from-amber-500 hover:to-amber-700 text-black rounded-lg flex-1 shadow-sm">
+                    <Button onClick={handleSave} disabled={saving} className="rounded-[10px] flex-1">
                       {saving ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Save className="h-4 w-4 mr-2" />} Save
                     </Button>
-                    <Button variant="outline" onClick={() => setEditing(false)} className="rounded-lg"><X className="h-4 w-4 mr-1" /> Cancel</Button>
+                    <Button variant="outline" onClick={() => setEditing(false)} className="rounded-[10px]"><X className="h-4 w-4 mr-1" /> Cancel</Button>
                   </div>
                 </div>
               ) : (
@@ -208,13 +213,13 @@ export default function CustomerDetailPage() {
                     { icon: Clock, label: 'Joined', value: format(new Date(customer.created_at), 'dd MMM yyyy') },
                   ].map((item, i) => (
                     <div key={i} className="flex items-start gap-3 p-3 bg-slate-50 rounded-xl border border-slate-100">
-                      <div className="p-1.5 bg-white rounded-md border border-slate-200">
+                      <div className="p-1.5 bg-white rounded-md border-2 border-slate-200">
                         <item.icon className="h-4 w-4 text-slate-500" />
                       </div>
                       <div className="min-w-0">
-                        <p className="text-[10px] uppercase tracking-wider font-bold text-slate-400">{item.label}</p>
+                        <p className="text-[10px] uppercase tracking-wider font-bold text-slate-500">{item.label}</p>
                         {item.isLink ? (
-                          <a href={`${item.prefix}${item.value}`} className="text-sm font-semibold text-amber-700 hover:underline truncate block">
+                          <a href={`${item.prefix}${item.value}`} className="text-sm font-semibold text-emerald-600 underline-offset-2 hover:underline truncate block">
                             {item.value}
                           </a>
                         ) : (
@@ -225,18 +230,18 @@ export default function CustomerDetailPage() {
                   ))}
                 </div>
               )}
-            </CardContent>
-          </Card>
+            </div>
+          </div>
         </div>
 
         {/* Vehicles and Services - RHS */}
         <div className="md:col-span-2 space-y-6">
           {/* Vehicles List */}
-          <Card className="rounded-2xl shadow-sm border-slate-200 overflow-hidden">
-            <CardHeader className="bg-white border-b border-slate-100 pb-3 pt-5 px-6 flex flex-row items-center justify-between">
-              <CardTitle className="flex items-center gap-2 text-lg"><Car className="h-5 w-5 text-amber-500" /> Vehicles <span className="bg-slate-100 text-slate-600 text-xs px-2 py-0.5 rounded-full">{vehicles.length}</span></CardTitle>
+          <div className="road-panel overflow-hidden">
+            <div className={PANEL_HEADER_CLASS}>
+              <h2 className={PANEL_TITLE_CLASS}><Car className="h-5 w-5 text-amber-600" /> Vehicles <span className={COUNT_CLASS}>{vehicles.length}</span></h2>
               {vehicles.length > 0 && (vehicleSearchOpen ? (
-                <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 flex-1 min-w-0 max-w-xs focus-within:ring-2 focus-within:ring-amber-100 focus-within:border-amber-300 transition-all">
+                <div className={`${SEARCH_BOX_CLASS} flex-1 max-w-xs`}>
                   <Search className="h-4 w-4 text-slate-400 shrink-0" />
                   <input
                     autoFocus
@@ -252,14 +257,14 @@ export default function CustomerDetailPage() {
                   </button>
                 </div>
               ) : (
-                <Button type="button" variant="outline" size="icon" aria-label="Search vehicles" title="Search vehicles" onClick={() => setVehicleSearchOpen(true)} className="h-8 w-8 rounded-lg border-slate-200 text-slate-600 hover:bg-amber-50 hover:text-amber-700 hover:border-amber-200">
+                <Button type="button" variant="outline" size="icon" aria-label="Search vehicles" title="Search vehicles" onClick={() => setVehicleSearchOpen(true)} className={`h-8 w-8 ${SMALL_BTN_CLASS}`}>
                   <Search className="h-4 w-4" />
                 </Button>
               ))}
-            </CardHeader>
-            <CardContent className="p-0 bg-slate-50/30">
+            </div>
+            <div>
               {vehicles.length === 0 ? (
-                <div className="p-8 text-center bg-white">
+                <div className="p-8 text-center">
                   <Car className="h-8 w-8 text-slate-200 mx-auto mb-2" />
                   <p className="text-sm text-slate-500 font-medium">No vehicles registered</p>
                 </div>
@@ -274,14 +279,14 @@ export default function CustomerDetailPage() {
                       aria-pressed={v.v_id === selectedVehicleId}
                       title={v.v_id === selectedVehicleId ? 'Click to show all services' : 'Click to show only this vehicle\'s services'}
                       onClick={() => setSelectedVehicleId(v.v_id === selectedVehicleId ? null : v.v_id)}
-                      className={`flex w-full items-center justify-between p-4 text-left transition-colors ${v.v_id === selectedVehicleId ? 'bg-slate-100 ring-1 ring-inset ring-slate-300' : `bg-white hover:bg-slate-50 ${selectedVehicleId ? 'opacity-50 hover:opacity-100' : ''}`}`}
+                      className={`flex w-full items-center justify-between p-4 text-left transition-colors focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-emerald-600 ${v.v_id === selectedVehicleId ? 'bg-amber-50 ring-2 ring-inset ring-amber-500' : `bg-white hover:bg-slate-50 ${selectedVehicleId ? 'opacity-50 hover:opacity-100' : ''}`}`}
                     >
                       <div className="flex items-center gap-4">
-                        <div className="h-10 w-10 flex items-center justify-center bg-amber-50 rounded-lg border border-amber-100 text-amber-700 font-bold tracking-tight">
+                        <div className="h-10 w-10 flex items-center justify-center bg-amber-50 rounded-lg border-2 border-amber-400 text-slate-900 font-bold tracking-tight">
                           {v.v_type.slice(0, 2).toUpperCase()}
                         </div>
                         <div>
-                          <p className="font-bold text-slate-900 tracking-wide font-mono text-sm">{v.v_number}</p>
+                          <p className="w-fit rounded-md border-2 border-slate-900 bg-white px-1.5 py-0.5 font-mono text-sm font-bold leading-4 tracking-wide text-slate-900">{v.v_number}</p>
                           <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">{v.v_name || 'Unnamed'} · {v.v_type}</p>
                         </div>
                       </div>
@@ -289,14 +294,13 @@ export default function CustomerDetailPage() {
                   ))}
                 </div>
               )}
-            </CardContent>
-          </Card>
+            </div>
+          </div>
 
           {/* Services List */}
-          <div ref={historyRef}>
-          <Card className="rounded-2xl shadow-sm border-slate-200 overflow-hidden">
-            <CardHeader className="bg-white border-b border-slate-100 pb-3 pt-5 px-6 flex flex-row items-center justify-between">
-              <CardTitle className="flex items-center gap-2 text-lg"><Wrench className="h-5 w-5 text-amber-500" /> Service Records <span className="bg-slate-100 text-slate-600 text-xs px-2 py-0.5 rounded-full">{visibleServices.length}{visibleServices.length !== services.length && ` / ${services.length}`}</span></CardTitle>
+          <div ref={historyRef} className="road-panel overflow-hidden">
+            <div className={PANEL_HEADER_CLASS}>
+              <h2 className={PANEL_TITLE_CLASS}><Wrench className="h-5 w-5 text-amber-600" /> Service Records <span className={COUNT_CLASS}>{visibleServices.length}{visibleServices.length !== services.length && ` / ${services.length}`}</span></h2>
               <div className="flex items-center gap-2">
                 <Select value={serviceType} onValueChange={v => setServiceType(v as typeof serviceType)}>
                   <SelectTrigger size="sm" aria-label="Filter service type" className={FILTER_TRIGGER_CLASS}>
@@ -308,16 +312,16 @@ export default function CustomerDetailPage() {
                     <SelectItem value="vehicle" className={FILTER_ITEM_CLASS}>Vehicle services</SelectItem>
                   </SelectContent>
                 </Select>
-                <Link href={`/dashboard/services/new?customer=${customer.c_id}`}>
-                  <Button variant="outline" size="sm" className="h-8 rounded-lg border-slate-200 text-slate-600 text-xs font-semibold hover:bg-amber-50 hover:text-amber-700 hover:border-amber-200"><Plus className="h-3 w-3 mr-1" /> Add Record</Button>
-                </Link>
+                <Button asChild variant="outline" size="sm" className={`h-8 text-xs font-semibold ${SMALL_BTN_CLASS}`}>
+                  <Link href={`/dashboard/services/new?customer=${customer.c_id}`}><Plus className="h-3 w-3 mr-1" /> Add Record</Link>
+                </Button>
               </div>
-            </CardHeader>
-            <CardContent className="p-0">
+            </div>
+            <div>
               {services.length > 0 && (
-                <div className="flex items-center justify-end border-b border-slate-100 bg-white px-4 py-2">
+                <div className="flex items-center justify-end border-b border-slate-100 px-4 py-2">
                   {serviceSearchOpen ? (
-                    <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 w-full focus-within:ring-2 focus-within:ring-amber-100 focus-within:border-amber-300 transition-all">
+                    <div className={`${SEARCH_BOX_CLASS} w-full`}>
                       <Search className="h-4 w-4 text-slate-400 shrink-0" />
                       <input
                         autoFocus
@@ -333,7 +337,7 @@ export default function CustomerDetailPage() {
                       </button>
                     </div>
                   ) : (
-                    <Button type="button" variant="outline" size="icon" aria-label="Search services" title="Search services" onClick={() => setServiceSearchOpen(true)} className="h-8 w-8 rounded-lg border-slate-200 text-slate-600 hover:bg-amber-50 hover:text-amber-700 hover:border-amber-200">
+                    <Button type="button" variant="outline" size="icon" aria-label="Search services" title="Search services" onClick={() => setServiceSearchOpen(true)} className={`h-8 w-8 ${SMALL_BTN_CLASS}`}>
                       <Search className="h-4 w-4" />
                     </Button>
                   )}
@@ -346,52 +350,53 @@ export default function CustomerDetailPage() {
                       ? 'Licence services are not tied to a vehicle — showing all of them.'
                       : <>Showing services for <span className="font-mono font-bold">{selectedVehicle.v_number}</span></>}
                   </span>
-                  <button type="button" onClick={() => setSelectedVehicleId(null)} className="shrink-0 font-semibold underline hover:text-amber-950">Clear vehicle</button>
+                  <button type="button" onClick={() => setSelectedVehicleId(null)} className="shrink-0 font-semibold underline hover:text-slate-900">Clear vehicle</button>
                 </div>
               )}
               {visibleServices.length === 0 ? (
-                <div className="p-8 text-center bg-white">
+                <div className="p-8 text-center">
                  <Wrench className="h-8 w-8 text-slate-200 mx-auto mb-2" />
                  <p className="text-sm text-slate-500 font-medium">{services.length === 0 ? 'No active or expired services' : 'No services match this filter'}</p>
                 </div>
               ) : (
                 <div className="max-h-[400px] overflow-auto">
-                  <table className="w-full text-sm text-left">
-                    <thead className="sticky top-0 z-10 bg-slate-50">
-                      <tr className="border-b border-slate-100 bg-slate-50/50">
-                        <th className="py-3 px-4 font-semibold text-slate-500 text-[11px] uppercase tracking-wider">Service</th>
-                        <th className="py-3 px-4 font-semibold text-slate-500 text-[11px] uppercase tracking-wider">Vehicle No.</th>
-                        <th className="py-3 px-4 font-semibold text-slate-500 text-[11px] uppercase tracking-wider hidden sm:table-cell">Dates (Iss - Exp)</th>
-                        <th className="py-3 px-4 font-semibold text-slate-500 text-[11px] uppercase tracking-wider">Status</th>
-                        <th className="py-3 px-4 font-semibold text-slate-500 text-[11px] uppercase tracking-wider text-right">Cost</th>
-                        <th className="py-3 px-4 font-semibold text-slate-500 text-[11px] uppercase tracking-wider text-right">Actions</th>
+                  <table className="w-full text-sm text-left max-sm:block">
+                    <thead className="road-thead sticky top-0 z-10 max-sm:hidden">
+                      <tr className="text-[11px] uppercase tracking-wider">
+                        <th className="py-3 px-4 font-semibold">Service</th>
+                        <th className="py-3 px-4 font-semibold">Vehicle No.</th>
+                        <th className="py-3 px-4 font-semibold hidden sm:table-cell">Dates (Iss - Exp)</th>
+                        <th className="py-3 px-4 font-semibold">Status</th>
+                        <th className="py-3 px-4 font-semibold text-right">Cost</th>
+                        <th className="py-3 px-4 font-semibold text-right">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 bg-white">
+                    <tbody className="divide-y divide-slate-100 bg-white max-sm:block">
                       {visibleServices.map(s => (
-                        <tr key={s.s_id} className="hover:bg-amber-50/30 transition-colors">
-                          <td className="py-3 px-4">
+                        <tr key={s.s_id} className="hover:bg-amber-50 transition-colors max-sm:grid max-sm:grid-cols-[minmax(0,1fr)_auto] max-sm:items-center max-sm:py-1">
+                          <td className="py-3 px-4 max-sm:col-start-1 max-sm:row-start-1 max-sm:py-1.5">
                             <p className="font-semibold text-slate-900">{s.service_name}</p>
                             <span className={`inline-block mt-0.5 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
-                              s.category === 'vehicle' ? 'bg-amber-50 text-amber-700' : 'bg-violet-50 text-violet-700'
+                              s.category === 'vehicle' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-900'
                             }`}>
                               {s.category}
                             </span>
+                            <p className="sm:hidden mt-1 text-xs text-slate-500">Exp: {s.expiry_date ? format(new Date(s.expiry_date), 'dd MMM yyyy') : 'No Expiry'}</p>
                           </td>
-                          <td className="py-3 px-4 font-mono text-xs text-slate-700">{s.vehicle_number || '—'}</td>
+                          <td className="py-3 px-4 max-sm:col-start-1 max-sm:row-start-2 max-sm:py-1.5 font-mono text-xs text-slate-700">{s.vehicle_number || '—'}</td>
                           <td className="py-3 px-4 hidden sm:table-cell">
                             <p className="text-xs font-semibold text-slate-700">{format(new Date(s.issue_date), 'dd MMM yyyy')}</p>
                             <p className="text-xs text-slate-500">{s.expiry_date ? format(new Date(s.expiry_date), 'dd MMM yyyy') : 'No Expiry'}</p>
                           </td>
-                          <td className="py-3 px-4">
+                          <td className="py-3 px-4 max-sm:col-start-2 max-sm:row-start-1 max-sm:justify-self-end max-sm:py-1.5">
                             <StatusBadge status={s.status} expiryDate={s.expiry_date} />
                           </td>
-                          <td className="py-3 px-4 text-right font-bold text-slate-900">₹{Number(s.total_cost).toLocaleString()}</td>
-                          <td className="py-3 px-4 text-right">
+                          <td className="py-3 px-4 text-right max-sm:col-start-2 max-sm:row-start-2 max-sm:py-1.5 font-bold text-slate-900">₹{Number(s.total_cost).toLocaleString()}</td>
+                          <td className="py-3 px-4 text-right max-sm:col-span-2 max-sm:py-1.5">
                             <Link
                               href={buildRenewUrl(s)}
                               title="Renew this service"
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition-colors hover:border-amber-200 hover:bg-amber-50 hover:text-amber-700"
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition-colors hover:border-amber-400 hover:bg-amber-50 hover:text-amber-800"
                             >
                               <RefreshCw className="h-4 w-4" />
                             </Link>
@@ -402,8 +407,7 @@ export default function CustomerDetailPage() {
                   </table>
                 </div>
               )}
-            </CardContent>
-          </Card>
+            </div>
           </div>
         </div>
       </div>

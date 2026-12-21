@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { DateTimePicker } from '@/components/ui/date-time-picker';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { PageHeader } from '@/components/page-header';
 import {
     Form,
     FormControl,
@@ -35,6 +35,9 @@ const formSchema = z.object({
 });
 
 type FormData = z.infer<typeof formSchema>;
+
+const LABEL_CLASS = 'text-xs font-semibold uppercase tracking-wider text-slate-500';
+const INPUT_CLASS = 'h-11 rounded-[10px]';
 
 export default function EditCustomerPage() {
     const router = useRouter();
@@ -104,19 +107,19 @@ export default function EditCustomerPage() {
     if (fetching) {
         return (
             <div className="flex items-center justify-center py-40">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-amber-500" />
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-emerald-600" />
             </div>
         );
     }
 
     if (!customer) {
         return (
-            <div className="text-center py-40 bg-white rounded-2xl shadow-sm border border-slate-200">
+            <div className="road-panel text-center py-40">
                 <User className="h-12 w-12 text-slate-300 mx-auto mb-4" />
-                <h2 className="text-xl font-bold text-slate-700 mb-4">Customer not found</h2>
-                <Link href="/dashboard/customers">
-                    <Button variant="outline" className="rounded-xl">Back to Customers</Button>
-                </Link>
+                <h2 className="text-2xl font-extrabold text-slate-700 mb-4">Customer not found</h2>
+                <Button asChild variant="outline" className="rounded-[10px]">
+                    <Link href="/dashboard/customers">Back to Customers</Link>
+                </Button>
             </div>
         );
     }
@@ -124,28 +127,26 @@ export default function EditCustomerPage() {
     return (
         <div className="max-w-3xl mx-auto space-y-6">
             {/* Header */}
-            <div className="flex items-center gap-4 py-2 border-b border-slate-200 pb-6">
-                <Link href={`/dashboard/customers/${customerId}`}>
-                    <Button variant="outline" size="icon" className="h-10 w-10 rounded-full border-slate-200 text-slate-500 hover:text-slate-900 shadow-sm">
-                        <ArrowLeft className="h-5 w-5" />
+            <PageHeader
+                title="Edit Customer"
+                subtitle={<span className="font-medium">ID: <span className="rounded bg-white px-1.5 py-0.5 font-mono font-bold text-slate-900">{customer.c_registration_id}</span></span>}
+                back={
+                    <Button asChild variant="ghost" size="icon" className="road-sign-btn h-10 w-10 rounded-full hover:bg-white/10 hover:text-white focus-visible:ring-white">
+                        <Link href={`/dashboard/customers/${customerId}`} aria-label="Back to customer">
+                            <ArrowLeft className="h-5 w-5" />
+                        </Link>
                     </Button>
-                </Link>
-                <div>
-                    <h1 className="text-2xl font-bold tracking-tight text-slate-900">Edit Customer</h1>
-                    <p className="text-slate-500 text-sm font-medium mt-1">
-                        ID: <span className="font-mono text-slate-700 bg-slate-100 px-1.5 py-0.5 rounded">{customer.c_registration_id}</span>
-                    </p>
-                </div>
-            </div>
+                }
+            />
 
-            <Card className="rounded-2xl shadow-sm border-slate-200 overflow-hidden">
-                <CardHeader className="bg-white border-b border-slate-100 pb-4 pt-5 px-6">
-                    <CardTitle className="flex items-center gap-2 text-lg">
+            <div className="road-panel overflow-hidden">
+                <div className="border-b-2 border-slate-100 px-5 py-4 sm:px-6">
+                    <h2 className="flex items-center gap-2 text-xl font-extrabold leading-none">
                         <User className="h-5 w-5 text-amber-600" /> Customer Details
-                    </CardTitle>
-                    <CardDescription>Update the customer&apos;s information below.</CardDescription>
-                </CardHeader>
-                <CardContent className="p-6 bg-slate-50/30">
+                    </h2>
+                    <p className="mt-1.5 text-sm text-slate-500">Update the customer&apos;s information below.</p>
+                </div>
+                <div className="p-5 sm:p-6">
                     <Form {...form}>
                         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
 
@@ -154,9 +155,9 @@ export default function EditCustomerPage() {
                                 name="c_name"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel className="text-xs font-semibold uppercase tracking-wider text-slate-500">Full Name <span className="text-red-500">*</span></FormLabel>
+                                        <FormLabel className={LABEL_CLASS}>Full Name <span className="text-red-500">*</span></FormLabel>
                                         <FormControl>
-                                            <Input placeholder="e.g. Rahul Sharma" className="bg-white rounded-xl focus-visible:ring-amber-200 h-11" {...field} />
+                                            <Input placeholder="e.g. Rahul Sharma" className={INPUT_CLASS} {...field} />
                                         </FormControl>
                                         <FormMessage />
                                     </FormItem>
@@ -169,9 +170,9 @@ export default function EditCustomerPage() {
                                     name="c_mobile"
                                     render={({ field }) => (
                                         <FormItem>
-                                            <FormLabel className="text-xs font-semibold uppercase tracking-wider text-slate-500">Mobile Number <span className="text-red-500">*</span></FormLabel>
+                                            <FormLabel className={LABEL_CLASS}>Mobile Number <span className="text-red-500">*</span></FormLabel>
                                             <FormControl>
-                                                <Input placeholder="9876543210" maxLength={10} className="bg-white rounded-xl focus-visible:ring-amber-200 h-11" {...field} />
+                                                <Input placeholder="9876543210" maxLength={10} className={INPUT_CLASS} {...field} />
                                             </FormControl>
                                             <FormMessage />
                                         </FormItem>
@@ -183,11 +184,11 @@ export default function EditCustomerPage() {
                                     name="c_whatsapp"
                                     render={({ field }) => (
                                         <FormItem>
-                                            <FormLabel className="text-xs font-semibold uppercase tracking-wider text-slate-500">WhatsApp Number</FormLabel>
+                                            <FormLabel className={LABEL_CLASS}>WhatsApp Number</FormLabel>
                                             <FormControl>
-                                                <Input placeholder="Same as mobile if empty" maxLength={10} className="bg-white rounded-xl focus-visible:ring-amber-200 h-11" {...field} />
+                                                <Input placeholder="Same as mobile if empty" maxLength={10} className={INPUT_CLASS} {...field} />
                                             </FormControl>
-                                            <FormDescription className="text-[10px] uppercase font-semibold">Leave empty to use mobile number</FormDescription>
+                                            <FormDescription className="text-[11px] uppercase font-semibold">Leave empty to use mobile number</FormDescription>
                                             <FormMessage />
                                         </FormItem>
                                     )}
@@ -199,9 +200,9 @@ export default function EditCustomerPage() {
                                 name="c_email"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel className="text-xs font-semibold uppercase tracking-wider text-slate-500">Email Address</FormLabel>
+                                        <FormLabel className={LABEL_CLASS}>Email Address</FormLabel>
                                         <FormControl>
-                                            <Input placeholder="rahul@example.com" type="email" className="bg-white rounded-xl focus-visible:ring-amber-200 h-11" {...field} />
+                                            <Input placeholder="rahul@example.com" type="email" className={INPUT_CLASS} {...field} />
                                         </FormControl>
                                         <FormMessage />
                                     </FormItem>
@@ -213,9 +214,9 @@ export default function EditCustomerPage() {
                                 name="c_address"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel className="text-xs font-semibold uppercase tracking-wider text-slate-500">Address</FormLabel>
+                                        <FormLabel className={LABEL_CLASS}>Address</FormLabel>
                                         <FormControl>
-                                            <Textarea placeholder="Full residential address" className="resize-none bg-white rounded-xl focus-visible:ring-amber-200" rows={3} {...field} />
+                                            <Textarea placeholder="Full residential address" className="resize-none rounded-[10px]" rows={3} {...field} />
                                         </FormControl>
                                         <FormMessage />
                                     </FormItem>
@@ -227,7 +228,7 @@ export default function EditCustomerPage() {
                                 name="c_dob"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel className="text-xs font-semibold uppercase tracking-wider text-slate-500">Date of Birth</FormLabel>
+                                        <FormLabel className={LABEL_CLASS}>Date of Birth</FormLabel>
                                         <FormControl>
                                             <DateTimePicker value={field.value} onChange={field.onChange} />
                                         </FormControl>
@@ -236,10 +237,10 @@ export default function EditCustomerPage() {
                                 )}
                             />
 
-                            <div className="flex gap-4 pt-4">
+                            <div className="flex gap-3 sm:gap-4 pt-4">
                                 <Button
                                     type="submit"
-                                    className="flex-1 bg-gradient-to-r from-amber-400 to-amber-600 hover:from-amber-500 hover:to-amber-700 text-black rounded-xl h-10 text-base font-bold shadow-md tracking-wide border border-amber-600/20"
+                                    className="flex-1 h-11 rounded-[10px] text-base tracking-wide"
                                     disabled={loading}
                                 >
                                     {loading ? (
@@ -248,16 +249,14 @@ export default function EditCustomerPage() {
                                         <><Save className="mr-2 h-5 w-5" /> Save Changes</>
                                     )}
                                 </Button>
-                                <Link href={`/dashboard/customers/${customerId}`}>
-                                    <Button type="button" variant="outline" className="h-10 px-8 rounded-xl font-bold">
-                                        Cancel
-                                    </Button>
-                                </Link>
+                                <Button asChild variant="outline" className="h-11 px-5 sm:px-8 rounded-[10px] font-bold">
+                                    <Link href={`/dashboard/customers/${customerId}`}>Cancel</Link>
+                                </Button>
                             </div>
                         </form>
                     </Form>
-                </CardContent>
-            </Card>
+                </div>
+            </div>
         </div>
     );
 }

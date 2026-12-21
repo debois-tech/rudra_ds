@@ -27,26 +27,19 @@ export function ServicesCart({
   const totalAmount = cart.reduce((sum, item) => sum + (Number(item.totalCost) || 0), 0);
 
   return (
-    <div className="flex flex-col rounded-2xl border border-slate-200 bg-white shadow-xl shadow-slate-200/50 max-h-[calc(100vh-140px)] overflow-hidden transition-all duration-300">
-      {/* Header - Soft, Clean & Theme Cohesive */}
-      <div className="bg-white px-5 py-3.5 border-b border-slate-100 shrink-0">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-700 font-bold">
-              <ShoppingBag className="h-4 w-4" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="text-sm font-bold tracking-tight text-slate-900">Services Cart</h3>
-                <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 border border-slate-200">
-                  {cart.length} {cart.length === 1 ? 'item' : 'items'}
-                </span>
-              </div>
-              <p className="text-[12px] text-slate-400 font-medium truncate max-w-[240px]">
-                {subtitle ?? customer.c_name}
-              </p>
-            </div>
+    <div className="road-panel flex flex-col max-h-[calc(100vh-102px)] overflow-hidden shadow-lg">
+      <div className="road-thead flex items-center gap-2.5 px-4 py-3 shrink-0">
+        <ShoppingBag className="h-5 w-5 shrink-0" aria-hidden />
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <h2 className="text-xl font-extrabold leading-tight">Services Cart</h2>
+            <span className="rounded-md bg-amber-400 px-1.5 py-0.5 text-[11px] font-bold text-slate-900">
+              {cart.length} {cart.length === 1 ? 'item' : 'items'}
+            </span>
           </div>
+          <p className="text-xs text-white/80 font-medium truncate">
+            {subtitle ?? customer.c_name}
+          </p>
         </div>
       </div>
 
@@ -58,7 +51,7 @@ export function ServicesCart({
               <ShoppingBag className="h-5 w-5 stroke-[1.75]" />
             </div>
             <p className="text-xs font-bold text-slate-700">Your cart is empty</p>
-            <p className="text-[11px] text-slate-400 mt-0.5 max-w-[190px] mx-auto">
+            <p className="text-xs text-slate-500 mt-0.5 max-w-[190px] mx-auto">
               Select or configure services on the left to add them here
             </p>
           </div>
@@ -66,26 +59,26 @@ export function ServicesCart({
           cart.map((item) => (
             <div
               key={item.id}
-              className="rounded-xl border-2 border-slate-300 bg-white p-3.5 shadow-xs space-y-2.5 hover:border-slate-400 transition-all"
+              className="rounded-xl border-2 border-slate-200 bg-white p-3 space-y-2.5 transition-colors hover:border-slate-900"
             >
               {/* Item Title & Actions */}
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5 flex-wrap">
-                    <h4 className="font-bold text-slate-900 text-sm tracking-tight truncate">
+                    <h3 className="font-bold text-slate-900 text-base truncate">
                       {item.serviceName}
-                    </h4>
+                    </h3>
                     <span
-                      className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider ${item.isRenewal
-                          ? 'bg-slate-100 text-slate-700 border border-slate-300'
-                          : 'bg-blue-50 text-blue-700 border border-blue-200/70'
+                      className={`inline-flex items-center rounded-md border px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${item.isRenewal
+                        ? 'border-amber-300 bg-amber-50 text-amber-700'
+                        : 'border-emerald-200 bg-emerald-50 text-emerald-700'
                         }`}
                     >
                       {item.isRenewal ? 'Renewal' : 'New'}
                     </span>
                   </div>
                   {item.vehicleNumber && (
-                    <p className="text-[11px] text-slate-400 font-medium flex items-center gap-1 mt-0.5 font-mono">
+                    <p className="text-xs text-slate-600 font-semibold flex items-center gap-1 mt-0.5 font-mono">
                       <Car className="h-3 w-3 text-slate-400" />
                       {item.vehicleNumber} {item.vehicleName ? `(${item.vehicleName})` : ''}
                     </p>
@@ -95,18 +88,19 @@ export function ServicesCart({
                   type="button"
                   onClick={() => onRemoveItem(item.id)}
                   title="Remove from cart"
-                  className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600 shrink-0 cursor-pointer"
+                  aria-label="Remove from cart"
+                  className="rounded-[10px] p-2 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600 focus-visible:outline-2 focus-visible:outline-red-600 shrink-0 cursor-pointer"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
               </div>
 
               {/* Cart Item Details: Cost highlighted in muted green, Dates in one line, Note below */}
-              <div className="space-y-2 rounded-lg bg-slate-50/70 p-2.5 border border-slate-200/70">
+              <div className="space-y-2 rounded-lg bg-slate-50 p-2.5">
                 {/* Cost Highlighted in Muted Calm Green (Not Editable) */}
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Service Cost</span>
-                  <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200/80 text-xs font-semibold font-mono tracking-tight">
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-sm font-bold font-mono tracking-tight">
                     ₹{Number(item.totalCost).toLocaleString('en-IN')}
                   </span>
                 </div>
@@ -126,7 +120,7 @@ export function ServicesCart({
                         }
                         onUpdateItem(item.id, updates);
                       }}
-                      className="h-8 text-xs bg-white border-slate-200"
+                      className="h-8 text-xs"
                     />
                   </div>
                   <div className="min-w-0">
@@ -139,7 +133,7 @@ export function ServicesCart({
                       minDate={item.issueDate}
                       required
                       invalid={!item.expiryDate}
-                      className="h-8 text-xs bg-white border-slate-200"
+                      className="h-8 text-xs"
                     />
                   </div>
                 </div>
@@ -160,15 +154,15 @@ export function ServicesCart({
       </div>
 
       {/* Sticky Footer */}
-      <div className="border-t border-slate-100 bg-slate-50/60 p-4 space-y-3 shrink-0">
-        <div className="flex items-baseline justify-between">
+      <div className="border-t-2 border-slate-200 bg-slate-50 p-4 space-y-3 shrink-0">
+        <div className="flex items-end justify-between gap-3">
           <div>
-            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block">
+            <span className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
               Total ({cart.length} {cart.length === 1 ? 'service' : 'services'})
             </span>
-            <span className="text-[11px] text-slate-400 font-medium">All taxes included</span>
+            <span className="text-xs text-slate-500 font-medium">All taxes included</span>
           </div>
-          <span className="text-xl font-bold text-slate-900 tracking-tight font-mono">
+          <span className="font-[family-name:var(--font-road-cond)] text-3xl font-extrabold leading-none text-slate-900">
             ₹{totalAmount.toLocaleString('en-IN')}
           </span>
         </div>
@@ -177,7 +171,7 @@ export function ServicesCart({
           type="button"
           disabled={submitting || cart.length === 0}
           onClick={onConfirmAndCreate}
-          className="w-full h-11 rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 hover:from-amber-500 hover:to-amber-700 active:scale-[0.99] text-black font-bold text-sm shadow-md flex items-center justify-center gap-2 transition-all cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+          className="w-full h-11 rounded-[10px] text-base cursor-pointer"
         >
           {submitting ? (
             <>
