@@ -228,7 +228,8 @@ html:has([data-landing]) { scroll-behavior: auto; }
 /* Landing page roads: rough ground, lane markings and guard rails. Scrolling shifts background-position. */
 .roadside {
   background-color: #edf0f1;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='640' shape-rendering='crispEdges'%3E%3Cpath fill='%23969fa6' d='M152 404h4v4h-4zM72 548h12v4h-12zM88 548h4v4h-4zM96 548h12v4h-12zM372 596h12v4h-12zM388 596h4v4h-4zM396 596h12v4h-12zM516 216h12v4h-12zM532 216h4v4h-4zM540 216h12v4h-12zM68 244h4v4h-4zM80 244h4v4h-4zM564 432h12v4h-12zM580 432h4v4h-4zM588 432h12v4h-12zM576 124h12v4h-12zM592 124h4v4h-4zM600 124h12v4h-12zM596 60h8v4h-8zM612 60h24v4h-24zM224 44h12v4h-12zM240 44h4v4h-4zM248 44h12v4h-12zM136 296h12v4h-12zM152 296h4v4h-4zM144 552h4v4h-4zM156 552h4v4h-4zM584 312h12v4h-12zM600 312h4v4h-4zM608 312h12v4h-12zM184 104h12v4h-12zM200 104h4v4h-4zM208 508h12v4h-12zM224 508h4v4h-4zM436 320h12v4h-12zM452 320h4v4h-4zM304 252h4v4h-4zM304 536h12v4h-12zM320 536h4v4h-4zM348 456h4v4h-4zM360 456h4v4h-4zM72 120h4v4h-4zM428 168h12v4h-12zM444 168h4v4h-4z'/%3E%3C/svg%3E");
+  /* The first layer fades the marks; transparent unless --road-veil is set */
+  background-image: linear-gradient(var(--road-veil, transparent), var(--road-veil, transparent)), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='640' shape-rendering='crispEdges'%3E%3Cpath fill='%23969fa6' d='M152 404h4v4h-4zM72 548h12v4h-12zM88 548h4v4h-4zM96 548h12v4h-12zM372 596h12v4h-12zM388 596h4v4h-4zM396 596h12v4h-12zM516 216h12v4h-12zM532 216h4v4h-4zM540 216h12v4h-12zM68 244h4v4h-4zM80 244h4v4h-4zM564 432h12v4h-12zM580 432h4v4h-4zM588 432h12v4h-12zM576 124h12v4h-12zM592 124h4v4h-4zM600 124h12v4h-12zM596 60h8v4h-8zM612 60h24v4h-24zM224 44h12v4h-12zM240 44h4v4h-4zM248 44h12v4h-12zM136 296h12v4h-12zM152 296h4v4h-4zM144 552h4v4h-4zM156 552h4v4h-4zM584 312h12v4h-12zM600 312h4v4h-4zM608 312h12v4h-12zM184 104h12v4h-12zM200 104h4v4h-4zM208 508h12v4h-12zM224 508h4v4h-4zM436 320h12v4h-12zM452 320h4v4h-4zM304 252h4v4h-4zM304 536h12v4h-12zM320 536h4v4h-4zM348 456h4v4h-4zM360 456h4v4h-4zM72 120h4v4h-4zM428 168h12v4h-12zM444 168h4v4h-4z'/%3E%3C/svg%3E");
   background-size: 640px 640px;
 }
 .roadside-strip {
@@ -324,6 +325,10 @@ html:has([data-road]) {
   --color-green-500: #0d7a51;
   --color-green-600: #0d5f40;
   --color-green-700: #0a4d34;
+}
+/* Fainter ground marks behind the signed-in pages: raise the last number to fade them more */
+[data-road] {
+  --road-veil: rgb(237 240 241 / 0.65);
 }
 html:has([data-road]) body {
   font-family: var(--font-road), system-ui, sans-serif;
