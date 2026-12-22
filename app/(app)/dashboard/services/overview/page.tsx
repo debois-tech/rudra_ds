@@ -6,6 +6,7 @@ import { serviceApi, buildRenewUrl, type ServiceSort as SortKey } from '@/lib/ap
 import type { ServiceOverview } from '@/lib/types';
 import { FileText, Download, Search, Wrench, Car, ArrowUpDown, RefreshCw, Trash2, Loader2 } from 'lucide-react';
 import { PageHeader } from '@/components/page-header';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { StatusBadge } from '../../overview/_components/badges';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -43,6 +44,7 @@ export default function ServiceOverviewPage() {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const deleteLock = useRef(false);
+  const [pendingDelete, setPendingDelete] = useState<ServiceOverview | null>(null);
 
   useEffect(() => {
     const t = setTimeout(() => setDebouncedSearch(searchQuery.trim()), 300);
@@ -82,7 +84,6 @@ export default function ServiceOverviewPage() {
   // table's local list needs pruning.
   async function handleDelete(s: ServiceOverview) {
     if (deleteLock.current) return;
-    if (!confirm(`Delete "${s.service_name}" for ${s.customer_name}? ₹${Number(s.total_cost).toLocaleString()} will be removed from revenue and reports. This can't be undone.`)) return;
     deleteLock.current = true;
     setDeletingId(s.s_id);
     try {
@@ -111,7 +112,17 @@ export default function ServiceOverviewPage() {
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
-      <PageHeader title="Services" subtitle={`${total.toLocaleString('en-IN')} total services`}>
+      <ConfirmDialog
+        open={!!pendingDelete}
+        onOpenChange={o => { if (!o) setPendingDelete(null); }}
+        title="Delete service?"
+        description={pendingDelete && `Delete "${pendingDelete.service_name}" for ${pendingDelete.customer_name}? ₹${Number(pendingDelete.total_cost).toLocaleString()} will be removed from revenue and reports. This can't be undone.`}
+        onConfirm={() => {
+          if (pendingDelete) handleDelete(pendingDelete);
+          setPendingDelete(null);
+        }}
+      />
+      <PageHeader showOrg={false} title="Services" subtitle={`${total.toLocaleString('en-IN')} total services`}>
         <Button asChild className="h-10 rounded-[10px] px-5 has-[>svg]:px-5">
           <Link href="/dashboard/services/new">
             <Wrench /> New Service
@@ -264,7 +275,7 @@ export default function ServiceOverviewPage() {
                             variant="outline"
                             size="icon-sm"
                             className="rounded-[10px] border-slate-200 bg-white text-slate-400 hover:border-red-300 hover:bg-red-50 hover:text-red-600"
-                            onClick={() => handleDelete(s)}
+                            onClick={() => setPendingDelete(s)}
                             disabled={deletingId === s.s_id}
                             title="Delete Service"
                             aria-label="Delete Service"

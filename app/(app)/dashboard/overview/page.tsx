@@ -1,7 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState, useContext } from 'react';
-import { DashboardOrgContext } from '../../app-shell';
+import { useCallback, useEffect, useState } from 'react';
 import { dashboardApi } from '@/lib/api';
 import type {
     DashboardStats, Customer, ServiceOverview,
@@ -57,7 +56,6 @@ function getGreeting(): string {
 // ═══════════════════════════════════════════
 
 export default function DashboardPage() {
-    const orgName = useContext(DashboardOrgContext)
     const [stats, setStats] = useState<DashboardStats>({
         totalCustomers: 0, totalVehicles: 0, totalServices: 0, totalRevenue: 0,
     });
@@ -142,10 +140,8 @@ export default function DashboardPage() {
             {/* ── Page Header ── */}
             <PageHeader
                 title={<span suppressHydrationWarning>{getGreeting()} 👋</span>}
-                subtitle={<>
-                    {orgName && <span className="block font-semibold text-amber-300">{orgName}</span>}
-                    Here&apos;s your business at a glance
-                </>}
+                showOrg
+                subtitle="Here's your business at a glance"
             >
                 <Button asChild className="h-10 rounded-lg px-4">
                     <Link href="/dashboard/services/new">

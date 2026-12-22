@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect, createContext } from 'react'
 import Link from "next/link"
 import { useRouter, usePathname } from 'next/navigation'
-import { Users, ClipboardList, BarChart3, Menu, LogOut, X, ChevronDown } from "lucide-react"
+import { Users, ClipboardList, BarChart3, Menu, LogOut, X, ChevronDown, Settings } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Toaster } from "@/components/ui/sonner"
 import { signOut, setOrgId } from '@/lib/auth'
@@ -136,6 +136,14 @@ export function AppShell({ profile, orgName, children }: AppShellProps) {
                                     <p className="text-[11px] font-medium text-slate-500 mt-0.5 truncate">{profile.email}</p>
                                 </div>
                                 <div className="p-1.5">
+                                    <Link
+                                        href="/dashboard/settings"
+                                        onClick={() => setUserMenuOpen(false)}
+                                        className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] font-bold text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+                                    >
+                                        <Settings className="h-4 w-4" />
+                                        Settings
+                                    </Link>
                                     <button
                                         onClick={handleSignOut}
                                         className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] font-bold text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
@@ -215,7 +223,17 @@ export function AppShell({ profile, orgName, children }: AppShellProps) {
                             </>
                         )}
 
-                        <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-white/10">
+                        <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-white/10 space-y-1">
+                            <Button
+                                asChild
+                                variant="ghost"
+                                className="w-full justify-center text-white/80 hover:text-white hover:bg-white/10 rounded-xl h-10 text-sm font-medium"
+                            >
+                                <Link href="/dashboard/settings" onClick={() => setMobileMenuOpen(false)}>
+                                    <Settings className="h-4 w-4 mr-2" />
+                                    Settings
+                                </Link>
+                            </Button>
                             <Button
                                 variant="ghost"
                                 onClick={handleSignOut}

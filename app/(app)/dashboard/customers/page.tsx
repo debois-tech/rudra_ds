@@ -6,6 +6,7 @@ import type { CustomerDashboardView } from '@/lib/types';
 import { Users, Plus, Search, Eye, Wrench, Trash2, Loader2, Car, ArrowUpDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { PageHeader } from '@/components/page-header';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { FILTER_TRIGGER_CLASS, FILTER_ITEM_CLASS } from '@/lib/ui-constants';
 import Link from 'next/link';
@@ -34,6 +35,7 @@ export default function CustomersPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [deleting, setDeleting] = useState<string | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<{ id: string; name: string } | null>(null);
   const [sortBy, setSortBy] = useState<SortKey>('newest');
   const [vehicleFilter, setVehicleFilter] = useState<VehicleFilter>('all');
 
@@ -76,7 +78,6 @@ export default function CustomersPage() {
   }
 
   async function handleDelete(id: string, name: string) {
-    if (!confirm(`Delete customer "${name}"? This will also delete their vehicles and service records.`)) return;
     setDeleting(id);
     try {
       await customerApi.delete(id);
@@ -92,7 +93,17 @@ export default function CustomersPage() {
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
-      <PageHeader title="Customers" subtitle={`${total.toLocaleString('en-IN')} total customers`}>
+      <ConfirmDialog
+        open={!!pendingDelete}
+        onOpenChange={o => { if (!o) setPendingDelete(null); }}
+        title="Delete customer?"
+        description={pendingDelete && `Delete "${pendingDelete.name}"? This will also delete their vehicles and service records.`}
+        onConfirm={() => {
+          if (pendingDelete) handleDelete(pendingDelete.id, pendingDelete.name);
+          setPendingDelete(null);
+        }}
+      />
+      <PageHeader showOrg={false} title="Customers" subtitle={`${total.toLocaleString('en-IN')} total customers`}>
         <Button asChild className="rounded-[10px] h-10 px-5 focus-visible:ring-white">
           <Link href="/dashboard/services/new">
             <Plus className="h-4 w-4 mr-2" /> New Customer
@@ -232,7 +243,7 @@ export default function CustomersPage() {
                             variant="outline"
                             size="sm"
                             className="h-8 w-8 p-0 rounded-lg border-slate-200 text-slate-600 hover:text-red-600 hover:border-red-300 hover:bg-red-50"
-                            onClick={() => handleDelete(c.c_id, c.c_name)}
+                            onClick={() => setPendingDelete({ id: c.c_id, name: c.c_name })}
                             disabled={deleting === c.c_id}
                             title="Delete Customer"
                           >
