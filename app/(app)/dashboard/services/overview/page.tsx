@@ -4,11 +4,12 @@ import { useEffect, useRef, useState, useContext } from 'react';
 import { DashboardOrgContext } from '../../../app-shell';
 import { serviceApi, buildRenewUrl, type ServiceSort as SortKey } from '@/lib/api';
 import type { ServiceOverview } from '@/lib/types';
-import { FileText, Download, Search, Wrench, Car, ArrowUpDown, RefreshCw, Trash2, Loader2 } from 'lucide-react';
+import { FileText, Download, Search, Car, ArrowUpDown, RefreshCw, Trash2, Loader2 } from 'lucide-react';
 import { PageHeader } from '@/components/page-header';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { StatusBadge } from '../../overview/_components/badges';
 import { Button } from '@/components/ui/button';
+import { NewServiceButton } from '@/components/new-service-button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { FILTER_TRIGGER_CLASS, FILTER_ITEM_CLASS } from '@/lib/ui-constants';
 import Link from 'next/link';
@@ -123,11 +124,7 @@ export default function ServiceOverviewPage() {
         }}
       />
       <PageHeader showOrg={false} title="Services" subtitle={`${total.toLocaleString('en-IN')} total services`}>
-        <Button asChild className="h-10 rounded-[10px] px-5 has-[>svg]:px-5">
-          <Link href="/dashboard/services/new">
-            <Wrench /> New Service
-          </Link>
-        </Button>
+        <NewServiceButton />
       </PageHeader>
 
       <section className="road-panel overflow-hidden">

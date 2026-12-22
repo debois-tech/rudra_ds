@@ -3,8 +3,9 @@
 import { useEffect, useState } from 'react';
 import { customerApi, type CustomerSort as SortKey, type CustomerVehicleFilter as VehicleFilter } from '@/lib/api';
 import type { CustomerDashboardView } from '@/lib/types';
-import { Users, Plus, Search, Eye, Wrench, Trash2, Loader2, Car, ArrowUpDown } from 'lucide-react';
+import { Users, Search, Eye, Wrench, Trash2, Loader2, Car, ArrowUpDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { NewServiceButton } from '@/components/new-service-button';
 import { PageHeader } from '@/components/page-header';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -104,11 +105,7 @@ export default function CustomersPage() {
         }}
       />
       <PageHeader showOrg={false} title="Customers" subtitle={`${total.toLocaleString('en-IN')} total customers`}>
-        <Button asChild className="rounded-[10px] h-10 px-5 focus-visible:ring-white">
-          <Link href="/dashboard/services/new">
-            <Plus className="h-4 w-4 mr-2" /> New Customer
-          </Link>
-        </Button>
+        <NewServiceButton />
       </PageHeader>
 
       <div className="road-panel overflow-hidden">

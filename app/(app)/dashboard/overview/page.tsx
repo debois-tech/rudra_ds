@@ -7,11 +7,12 @@ import type {
     ExpiringDocument,
 } from '@/lib/types';
 import {
-    Users, Car, Wrench, Plus, ArrowUpRight, Shield,
+    Users, Car, Wrench, ArrowUpRight, Shield,
     AlertTriangle, FileText, ArrowUpDown, RefreshCw, Phone,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { PageHeader } from '@/components/page-header';
+import { NewServiceButton } from '@/components/new-service-button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { FILTER_TRIGGER_CLASS, FILTER_ITEM_CLASS } from '@/lib/ui-constants';
 import { buildRenewUrl, type ExpiryFilter, type ExpirySort } from '@/lib/api';
@@ -143,12 +144,7 @@ export default function DashboardPage() {
                 showOrg
                 subtitle="Here's your business at a glance"
             >
-                <Button asChild className="h-10 rounded-lg px-4">
-                    <Link href="/dashboard/services/new">
-                        <Plus className="h-4 w-4" />
-                        Service
-                    </Link>
-                </Button>
+                <NewServiceButton />
             </PageHeader>
 
             {/* ── Stats Grid ── */}
