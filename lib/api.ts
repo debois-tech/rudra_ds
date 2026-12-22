@@ -754,3 +754,15 @@ export function buildRenewUrl(s: RenewableService): string {
     }
     return `/dashboard/services/new?${params.toString()}`;
 }
+
+export const reminderApi = {
+    // WhatsApp reminder totals for the signed-in school, via a database function that is
+    // not created yet (see atrifacts_and_guides/settings-messages-count.sql). Until it exists
+    // this throws, and the Messages page says "not available yet" instead of showing 0.
+    async getStats(): Promise<{ people: number; messages: number }> {
+        const { data, error } = await getClient().rpc('get_message_stats');
+        if (error) throw error;
+        if (!data || typeof data.people !== 'number' || typeof data.messages !== 'number') throw new Error('Unexpected message stats');
+        return { people: data.people, messages: data.messages };
+    },
+};
