@@ -16,7 +16,9 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
   }
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
+    // Fixed to the window (top bar + page padding subtracted): the header and list stay put, only the content card scrolls
+    <div className="mx-auto flex h-[calc(100dvh-6.5rem)] min-h-[30rem] max-w-7xl flex-col gap-4 md:h-[calc(100dvh-9.3rem)] md:gap-5">
+      <div className="shrink-0">
       <PageHeader
         title="Settings"
         showSubtitle={false}
@@ -33,10 +35,11 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
           </Button>
         }
       />
+      </div>
       {/* two separate cards, close together */}
-      <div className="flex flex-col gap-3 md:flex-row md:items-start">
+      <div className="flex min-h-0 flex-1 flex-col gap-3 md:flex-row">
         <SettingsNav />
-        <section className="road-panel min-h-[22rem] min-w-0 flex-1 overflow-hidden p-5 md:p-7">{children}</section>
+        <section className="road-panel min-h-0 min-w-0 flex-1 overflow-y-auto p-4 md:px-6 md:py-5">{children}</section>
       </div>
     </div>
   )

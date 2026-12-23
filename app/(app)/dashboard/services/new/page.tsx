@@ -490,7 +490,7 @@ function NewServicePageContent() {
                 size="icon"
                 aria-label="Back to services"
                 onClick={exit}
-                className="road-sign-btn h-10 w-10 shrink-0 rounded-full focus-visible:ring-white"
+                className="road-sign-btn h-10 w-10 shrink-0 rounded-full focus-visible:ring-slate-900"
               >
                 <ArrowLeft className="h-5 w-5" />
               </Button>
@@ -501,7 +501,7 @@ function NewServicePageContent() {
           {selectedCustomer && (
             <div className="stack-in road-panel flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4">
               <div className="flex items-start sm:items-center gap-4 min-w-0 flex-1">
-                <div className="h-12 w-12 shrink-0 rounded-full bg-slate-900 flex items-center justify-center font-[family-name:var(--font-road-cond)] text-2xl font-extrabold text-amber-400 mt-0.5 sm:mt-0">
+                <div className="h-12 w-12 shrink-0 rounded-full border-2 border-slate-900 bg-white flex items-center justify-center font-[family-name:var(--font-road-cond)] text-2xl font-extrabold text-slate-900 mt-0.5 sm:mt-0">
                   {selectedCustomer.c_name.charAt(0).toUpperCase()}
                 </div>
                 <div className="min-w-0 flex-1">

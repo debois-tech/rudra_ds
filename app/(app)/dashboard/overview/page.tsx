@@ -7,7 +7,7 @@ import type {
     ExpiringDocument,
 } from '@/lib/types';
 import {
-    Users, Car, Wrench, ArrowUpRight, Shield,
+    Car, Wrench, ArrowUpRight, Shield,
     AlertTriangle, FileText, ArrowUpDown, RefreshCw, Phone,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -19,7 +19,7 @@ import { buildRenewUrl, type ExpiryFilter, type ExpirySort } from '@/lib/api';
 import Link from 'next/link';
 import { formatDistanceToNow, format } from 'date-fns';
 
-import { StatCard, StatCardSkeleton } from './_components/stat-card';
+import { StatCards } from './_components/stat-cards';
 import { StatusBadge, UrgencyBadge } from './_components/badges';
 import { EmptyState } from './_components/empty-state';
 import { ExpiringDialog, expirySortOptions, expiryPresets } from './_components/expiring-dialog';
@@ -148,34 +148,7 @@ export default function DashboardPage() {
             </PageHeader>
 
             {/* ── Stats Grid ── */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                {statsLoading ? (
-                    <>
-                        <StatCardSkeleton /><StatCardSkeleton /><StatCardSkeleton />
-                    </>
-                ) : (
-                    <>
-                        <StatCard
-                            label="Customers"
-                            value={stats.totalCustomers.toLocaleString('en-IN')}
-                            icon={Users}
-                            accentColor="bg-amber-400 text-slate-900"
-                        />
-                        <StatCard
-                            label="Vehicles"
-                            value={stats.totalVehicles.toLocaleString('en-IN')}
-                            icon={Car}
-                            accentColor="bg-emerald-600 text-white"
-                        />
-                        <StatCard
-                            label="Services"
-                            value={stats.totalServices.toLocaleString('en-IN')}
-                            icon={Wrench}
-                            accentColor="bg-slate-900 text-amber-400"
-                        />
-                    </>
-                )}
-            </div>
+            <StatCards stats={stats} loading={statsLoading} />
 
             {/* ── Expiring Documents Alert Panel ── */}
             <div className="road-panel overflow-hidden">

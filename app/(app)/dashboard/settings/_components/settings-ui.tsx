@@ -18,7 +18,7 @@ const items = [
 export function SettingsNav() {
     const pathname = usePathname()
     return (
-        <nav aria-label="Settings" className="road-panel p-2 md:w-60 shrink-0 md:sticky md:top-24">
+        <nav aria-label="Settings" className="road-panel p-2 md:w-56 shrink-0 md:self-start">
             <ul className="grid grid-cols-4 gap-1.5 md:flex md:flex-col">
                 {items.map(({ href, label, icon: Icon }) => {
                     const active = pathname === href
@@ -29,7 +29,7 @@ export function SettingsNav() {
                                 href={href}
                                 replace
                                 aria-current={active ? 'page' : undefined}
-                                className={`flex flex-col items-center gap-1 rounded-[10px] border-2 px-1 py-2 text-xs font-bold transition-colors md:flex-row md:gap-3 md:px-3.5 md:py-2.5 md:text-sm ${active ? 'border-slate-900 bg-amber-400 text-slate-900' : 'border-transparent text-slate-600 hover:bg-slate-100 hover:text-slate-900'}`}
+                                className={`flex flex-col items-center gap-1 rounded-[10px] border-2 px-1 py-2 text-xs font-bold transition-colors md:flex-row md:gap-3 md:px-3 md:py-2 md:text-sm ${active ? 'border-slate-900 bg-amber-400 text-slate-900' : 'border-transparent text-slate-600 hover:bg-slate-100 hover:text-slate-900'}`}
                             >
                                 <Icon className="h-4 w-4 shrink-0" />
                                 {label}
@@ -43,15 +43,15 @@ export function SettingsNav() {
 }
 
 export function SettingsTitle({ children }: { children: React.ReactNode }) {
-    return <h2 className="mb-2 text-2xl font-extrabold text-slate-900">{children}</h2>
+    return <h2 className="mb-1 text-2xl font-extrabold text-slate-900">{children}</h2>
 }
 
 // One line: label on the left, value on the right.
 export function SettingRow({ label, children }: { label: string; children: React.ReactNode }) {
     return (
-        <div className="flex items-center justify-between gap-6 border-b border-slate-100 py-4 last:border-b-0">
+        <div className="grid grid-cols-[8.5rem_minmax(0,1fr)] items-baseline gap-4 border-b border-slate-100 py-2.5 last:border-b-0 sm:grid-cols-[11rem_minmax(0,1fr)]">
             <span className="text-sm font-medium text-slate-600">{label}</span>
-            <span className="min-w-0 break-words text-right text-sm font-semibold text-slate-900">{children}</span>
+            <span className="min-w-0 break-words text-sm font-semibold text-slate-900">{children}</span>
         </div>
     )
 }
@@ -60,7 +60,7 @@ export function SettingsSkeleton({ rows = 4 }: { rows?: number }) {
     return (
         <div aria-hidden="true" className="animate-pulse">
             {Array.from({ length: rows }, (_, i) => (
-                <div key={i} className="flex items-center justify-between border-b border-slate-100 py-4 last:border-b-0">
+                <div key={i} className="flex items-center gap-8 border-b border-slate-100 py-3 last:border-b-0">
                     <div className="h-3.5 w-28 rounded bg-slate-200" />
                     <div className="h-3.5 w-40 rounded bg-slate-200" />
                 </div>
@@ -85,5 +85,5 @@ export function useAccount() {
 }
 
 export function LoadFailed() {
-    return <p className="py-10 text-center text-sm font-medium text-slate-500">Could not load this page. Refresh to try again.</p>
+    return <p className="py-8 text-center text-sm font-medium text-slate-500">Could not load this page. Refresh to try again.</p>
 }

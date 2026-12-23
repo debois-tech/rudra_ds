@@ -766,3 +766,22 @@ export const reminderApi = {
         return { people: data.people, messages: data.messages };
     },
 };
+
+export const analyticsApi = {
+    // Issue dates of every service from `since` (YYYY-MM-DD) on, or all of them when omitted.
+    // Same rows the dashboard "Services" total counts. Read in pages of 1000 (the API limit).
+    async serviceDates(since?: string): Promise<string[]> {
+        const supabase = getClient();
+        const orgId = await getOrgId();
+        const PAGE = 1000;
+        const out: string[] = [];
+        for (let from = 0; ; from += PAGE) {
+            let q = supabase.from('service_records').select('issue_date').eq('org_id', orgId).not('issue_date', 'is', null);
+            if (since) q = q.gte('issue_date', since);
+            const { data, error } = await q.order('issue_date').order('s_id').range(from, from + PAGE - 1);
+            if (error) throw error;
+            for (const r of data || []) out.push(r.issue_date as string);
+            if (!data || data.length < PAGE) return out;
+        }
+    },
+};

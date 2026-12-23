@@ -3,7 +3,7 @@
 import { useContext } from 'react'
 import { DashboardOrgContext } from '@/app/(app)/app-shell'
 
-// Green highway-sign header shared by the signed-in pages. Styles: .road-sign in globals.css.
+// White header card shared by the signed-in pages. Styles: .road-sign in globals.css.
 // The optional parts have on/off switches so every page uses this one card.
 export function PageHeader({ title, subtitle, back, children, showOrg = false, showSubtitle = true, showActions = true }: {
     title: React.ReactNode
@@ -26,8 +26,8 @@ export function PageHeader({ title, subtitle, back, children, showOrg = false, s
                 {back}
                 <div className="min-w-0">
                     <h1 className="text-3xl md:text-4xl font-extrabold leading-none break-words">{title}</h1>
-                    {showOrg && orgName && <div className="mt-1.5 text-sm font-semibold text-amber-300">{orgName}</div>}
-                    {showSubtitle && subtitle && <div className="mt-1.5 text-sm text-white/80">{subtitle}</div>}
+                    {showOrg && orgName && <div className="mt-1.5 text-sm font-semibold text-slate-900">{orgName}</div>}
+                    {showSubtitle && subtitle && <div className="mt-1.5 text-sm text-slate-700">{subtitle}</div>}
                 </div>
             </div>
             {showActions && children && <div className="flex flex-wrap items-center gap-2 shrink-0">{children}</div>}

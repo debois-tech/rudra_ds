@@ -123,7 +123,7 @@ export default function EditCustomerPage() {
                 title="Edit Customer"
                 subtitle={<span className="font-medium">ID: <span className="rounded bg-white px-1.5 py-0.5 font-mono font-bold text-slate-900">{customer.c_registration_id}</span></span>}
                 back={
-                    <Button asChild variant="ghost" size="icon" className="road-sign-btn h-10 w-10 rounded-full hover:bg-white/10 hover:text-white focus-visible:ring-white">
+                    <Button asChild variant="ghost" size="icon" className="road-sign-btn h-10 w-10 rounded-full focus-visible:ring-slate-900">
                         <Link href={`/dashboard/customers/${customerId}`} aria-label="Back to customer">
                             <ArrowLeft className="h-5 w-5" />
                         </Link>

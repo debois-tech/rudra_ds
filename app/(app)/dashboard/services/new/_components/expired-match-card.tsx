@@ -55,7 +55,7 @@ export const ExpiredMatchCard = forwardRef<HTMLDivElement, {
               type="button"
               size="sm"
               onClick={() => onRenew(m)}
-              className="h-9 shrink-0 rounded-lg bg-slate-900 px-3.5 text-xs font-semibold text-white transition-transform duration-150 hover:bg-slate-700 active:scale-[0.97]"
+              className="h-9 shrink-0 rounded-lg border-2 border-slate-900 bg-white px-3.5 text-xs font-semibold text-slate-900 transition-transform duration-150 hover:bg-slate-100 active:scale-[0.97]"
             >
               <RefreshCw className="mr-1.5 h-3.5 w-3.5" aria-hidden /> Renew
             </Button>

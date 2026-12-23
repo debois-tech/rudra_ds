@@ -37,7 +37,7 @@ export function ServicesCart({
               {cart.length} {cart.length === 1 ? 'item' : 'items'}
             </span>
           </div>
-          <p className="text-xs text-white/80 font-medium truncate">
+          <p className="text-xs text-slate-800 font-medium truncate">
             {subtitle ?? customer.c_name}
           </p>
         </div>

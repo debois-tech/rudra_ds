@@ -243,6 +243,9 @@ html:has([data-landing]) { scroll-behavior: auto; }
 .lane-y {
   background: #2a2d32 linear-gradient(180deg, #f5b800 0 120px, transparent 120px 240px) repeat-y 50% 0 / 10px 240px;
 }
+html:has([data-road]) .lane-x {
+  background-color: #fff;
+}
 .rail-x {
   background: #aab1b7 linear-gradient(90deg, #5b636a 0 36px, transparent 36px 64px) repeat-x 0 50% / 64px 4px;
 }
@@ -270,7 +273,7 @@ html:has([data-landing]) { scroll-behavior: auto; }
    Road theme for the signed-in app (same look as the landing page).
    Scoped to pages that render [data-road] (AppShell), so admin is untouched.
    Selectors start at <html> so Radix portals (select, sheet) are themed too.
-   ink #181b1f · road #2a2d32 · sign green #0d5f40 · marking gold #f5b800 · concrete #edf0f1
+   ink #181b1f · road #2a2d32 · sign white · marking gold #f5b800 · concrete #edf0f1
    ═══════════════════════════════════════════ */
 html:has([data-road]) {
   --background: #edf0f1;
@@ -353,13 +356,13 @@ html:has([data-road]) .skeleton {
 }
 
 @layer components {
-  /* Green highway sign: page headers */
+  /* Page header card: white with a gold underline */
   .road-sign {
     margin: 3px;
-    background: #0d5f40;
-    color: #fff;
-    border: 4px solid #fff;
-    outline: 3px solid #0d5f40;
+    background: #fff;
+    color: #181b1f;
+    border: 2px solid #d5dade;
+    border-bottom: 4px solid #f5b800;
     border-radius: 1.25rem;
   }
   /* White content panel */
@@ -368,28 +371,26 @@ html:has([data-road]) .skeleton {
     border: 2px solid #d5dade;
     border-radius: 1rem;
   }
-  /* Dark "departure board" header row for tables and lists */
+  /* White header row for tables and lists */
   .road-thead {
-    background: #2a2d32;
-    color: #f5b800;
+    background: #fff;
+    color: #181b1f;
+    border-bottom: 2px solid #d5dade;
   }
 }
-.road-sign [data-slot="button"][data-variant="default"] {
-  border-color: #f5b800 !important;
-}
-/* Secondary action on a green sign. Unlayered so it beats the ghost button's hover utilities. */
+/* Secondary action on the header card. Unlayered so it beats the ghost button's hover utilities. */
 .road-sign .road-sign-btn {
-  border: 2px solid rgb(255 255 255 / 0.85);
-  color: #fff;
+  border: 2px solid #181b1f;
+  color: #181b1f;
   font-weight: 700;
   background: transparent;
 }
 .road-sign .road-sign-btn:hover {
-  background: rgb(255 255 255 / 0.12);
-  color: #fff;
+  background: rgb(24 27 31 / 0.1);
+  color: #181b1f;
 }
 .road-sign :focus-visible {
-  outline: 2px solid #fff;
+  outline: 2px solid #181b1f;
   outline-offset: 2px;
 }
 

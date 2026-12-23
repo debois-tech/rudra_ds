@@ -13,7 +13,6 @@ export default function BranchesSettings() {
           <SettingRow label="Total branches">1</SettingRow>
           <SettingRow label="Main branch">{account.org?.name || '—'}</SettingRow>
           <SettingRow label="Address">{account.org?.address || '—'}</SettingRow>
-          <p className="mt-4 text-xs text-slate-500">Support for more than one branch is coming.</p>
         </>
       )}
     </>

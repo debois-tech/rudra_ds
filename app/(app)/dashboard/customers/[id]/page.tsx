@@ -19,7 +19,7 @@ import { format } from 'date-fns';
 import { toast } from 'sonner';
 import { DateTimePicker } from '@/components/ui/date-time-picker';
 
-const SIGN_BTN_CLASS = 'road-sign-btn rounded-[10px] hover:bg-white/10 hover:text-white focus-visible:ring-white';
+const SIGN_BTN_CLASS = 'road-sign-btn rounded-[10px] focus-visible:ring-slate-900';
 const FIELD_LABEL_CLASS = 'text-[11px] uppercase tracking-wider font-semibold text-slate-500';
 const FIELD_CLASS = 'mt-1 rounded-[10px]';
 const PANEL_HEADER_CLASS = 'flex flex-wrap items-center justify-between gap-2 border-b-2 border-slate-100 px-5 py-4';
@@ -162,7 +162,7 @@ export default function CustomerDetailPage() {
             <Edit2 className="h-4 w-4 mr-2" /> Edit Profile
           </Button>
         )}
-        <Button asChild className="rounded-[10px] h-10 px-5 focus-visible:ring-white">
+        <Button asChild className="rounded-[10px] h-10 px-5 focus-visible:ring-slate-900">
           <Link href={`/dashboard/services/new?customer=${customer.c_id}`}>
             <Wrench className="h-4 w-4 mr-2" /> Give Service
           </Link>

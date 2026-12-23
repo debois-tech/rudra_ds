@@ -180,29 +180,29 @@ export function AppShell({ profile, orgName, children }: AppShellProps) {
             {mobileMenuOpen && (
                 <div className="md:hidden fixed inset-0 z-[100]">
                     <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={() => setMobileMenuOpen(false)} />
-                    <div className="absolute right-0 top-0 bottom-0 w-72 bg-[#2a2d32] shadow-2xl animate-in slide-in-from-right duration-200">
-                        <div className="flex items-center justify-between p-4 border-b border-white/10">
+                    <div className="absolute right-0 top-0 bottom-0 w-72 bg-white shadow-2xl animate-in slide-in-from-right duration-200">
+                        <div className="flex items-center justify-between p-4 border-b border-slate-900/15">
                             <div className="flex items-center gap-2.5">
                                 <div className="h-8 w-8 rounded-lg bg-amber-400 flex items-center justify-center text-slate-900 text-sm font-bold">
                                     {initials}
                                 </div>
                                 <div>
-                                    <p className="text-sm font-semibold text-white">{profile.full_name || 'User'}</p>
-                                    {orgName && <p className="text-[11px] text-amber-400/70">{orgName}</p>}
+                                    <p className="text-sm font-semibold text-slate-900">{profile.full_name || 'User'}</p>
+                                    {orgName && <p className="text-[11px] text-slate-700">{orgName}</p>}
                                 </div>
                             </div>
                             <button
                                 onClick={() => setMobileMenuOpen(false)}
                                 aria-label="Close menu"
-                                className="h-8 w-8 flex items-center justify-center rounded-lg hover:bg-white/10 cursor-pointer"
+                                className="h-8 w-8 flex items-center justify-center rounded-lg hover:bg-slate-900/10 cursor-pointer"
                             >
-                                <X className="h-4 w-4 text-white" />
+                                <X className="h-4 w-4 text-slate-900" />
                             </button>
                         </div>
 
                         {isServicesRoute && (
                             <>
-                                <p className="px-4 pt-4 pb-1 text-[11px] font-semibold text-amber-400/60 uppercase tracking-wider">Doc Services</p>
+                                <p className="px-4 pt-4 pb-1 text-[11px] font-semibold text-slate-700 uppercase tracking-wider">Doc Services</p>
                                 <nav className="p-3 space-y-0.5">
                                     {servicesNav.map((link) => (
                                         <Link
@@ -212,7 +212,7 @@ export function AppShell({ profile, orgName, children }: AppShellProps) {
                                             className={`flex items-center gap-3 px-3.5 py-2.5 rounded-[10px] text-sm font-semibold transition-colors ${
                                                 pathname === link.href || (link.href !== '/dashboard/overview' && pathname.startsWith(link.href + '/'))
                                                     ? 'bg-amber-400 text-slate-900'
-                                                    : 'text-white/70 hover:bg-white/10 hover:text-white'
+                                                    : 'text-slate-800 hover:bg-slate-900/10 hover:text-slate-900'
                                             }`}
                                         >
                                             <link.icon className="h-4 w-4" />
@@ -223,11 +223,11 @@ export function AppShell({ profile, orgName, children }: AppShellProps) {
                             </>
                         )}
 
-                        <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-white/10 space-y-1">
+                        <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-slate-900/15 space-y-1">
                             <Button
                                 asChild
                                 variant="ghost"
-                                className="w-full justify-center text-white/80 hover:text-white hover:bg-white/10 rounded-xl h-10 text-sm font-medium"
+                                className="w-full justify-center text-slate-800 hover:text-slate-900 hover:bg-slate-900/10 rounded-xl h-10 text-sm font-medium"
                             >
                                 <Link href="/dashboard/settings" onClick={() => setMobileMenuOpen(false)}>
                                     <Settings className="h-4 w-4 mr-2" />
@@ -237,7 +237,7 @@ export function AppShell({ profile, orgName, children }: AppShellProps) {
                             <Button
                                 variant="ghost"
                                 onClick={handleSignOut}
-                                className="w-full justify-center text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded-xl h-10 text-sm font-medium"
+                                className="w-full justify-center text-red-700 hover:text-red-800 hover:bg-red-500/10 rounded-xl h-10 text-sm font-medium"
                             >
                                 <LogOut className="h-4 w-4 mr-2" />
                                 Sign out

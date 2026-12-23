@@ -93,9 +93,9 @@ export function ExpiringDialog({ filter, sort, onDaysChange, onSortChange, onClo
                 <div className="road-thead flex items-center justify-between gap-3 px-4 sm:px-6 py-4">
                     <div>
                         <h2 id="expiry-dialog-title" className="text-xl font-extrabold leading-tight">{filter.kind === 'expired' ? 'Expired documents' : 'Expiring documents'}</h2>
-                        <p className="text-xs text-white/75">{loadedKey === null ? 'Loading…' : `${total.toLocaleString('en-IN')} records ${windowLabel}`}</p>
+                        <p className="text-xs text-slate-800">{loadedKey === null ? 'Loading…' : `${total.toLocaleString('en-IN')} records ${windowLabel}`}</p>
                     </div>
-                    <button type="button" aria-label="Close" onClick={onClose} className="rounded-lg p-2 text-white/80 hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-amber-400"><X className="h-4 w-4" /></button>
+                    <button type="button" aria-label="Close" onClick={onClose} className="rounded-lg p-2 text-slate-800 hover:bg-slate-900/10 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-slate-900"><X className="h-4 w-4" /></button>
                 </div>
 
                 <div className="flex flex-wrap gap-2 border-b-2 border-slate-100 p-4">
@@ -172,7 +172,7 @@ export function ExpiringDialog({ filter, sort, onDaysChange, onSortChange, onClo
                         <button type="button" aria-label="Previous page" disabled={page === 1} onClick={() => setPage(p => p - 1)} className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 disabled:opacity-30 disabled:pointer-events-none"><ChevronLeft className="h-4 w-4" /></button>
                         {pageList(page, pages).map((n, i) => n === '…'
                             ? <span key={`gap${i}`} className="px-1 text-sm text-slate-400">…</span>
-                            : <button key={n} type="button" aria-current={n === page ? 'page' : undefined} onClick={() => setPage(n)} className={`h-8 min-w-8 rounded-lg px-2 text-xs font-semibold tabular-nums transition-colors ${n === page ? 'bg-slate-900 text-amber-400' : 'text-slate-600 hover:bg-slate-100'}`}>{n}</button>
+                            : <button key={n} type="button" aria-current={n === page ? 'page' : undefined} onClick={() => setPage(n)} className={`h-8 min-w-8 rounded-lg px-2 text-xs font-semibold tabular-nums transition-colors ${n === page ? 'border-2 border-slate-900 bg-white text-slate-900' : 'text-slate-600 hover:bg-slate-100'}`}>{n}</button>
                         )}
                         <button type="button" aria-label="Next page" disabled={page === pages} onClick={() => setPage(p => p + 1)} className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 disabled:opacity-30 disabled:pointer-events-none"><ChevronRight className="h-4 w-4" /></button>
                     </nav>
