@@ -25,36 +25,37 @@ function sinceFor(range: Range, now: Date): string | undefined {
   return undefined
 }
 
-// One bar per day (this month), per month, or per year when all-time spans more than two years.
+// One bar per day (this month) or per month (6 months, 1 year). All time is at most 6 bars:
+// months are split evenly, and when they don't divide by 6 the oldest bars take one extra month.
 function buildBars(range: Range, dates: string[], now: Date): Bar[] {
   const bars: Bar[] = []
-  let size = 10 // key length: 10 = day, 7 = month, 4 = year
+  const at = new Map<string, Bar>() // day or month key -> the bar it counts toward
   if (range === 'month') {
     const first = startOfMonth(now)
     for (let i = 0; i < getDaysInMonth(now); i++) {
       const d = new Date(first.getFullYear(), first.getMonth(), i + 1)
-      bars.push({ key: isoDay(d), label: String(i + 1), title: format(d, 'd MMM yyyy'), count: 0 })
+      const bar = { key: isoDay(d), label: String(i + 1), title: format(d, 'd MMM'), count: 0 }
+      bars.push(bar); at.set(bar.key, bar)
     }
   } else {
-    size = 7
-    const months = range === '6m' ? 6 : range === '1y' ? 12 : 0
-    // all time: from the first service, but never fewer than 6 months so the chart is not a single bar
-    const first = dates.reduce((a, d) => (d < a ? d : a), '9999-99')
+    const first = dates.reduce((a, d) => (d < a ? d : a), '9999-99').slice(0, 7)
     const sixAgo = subMonths(startOfMonth(now), 5)
-    const start = months ? subMonths(startOfMonth(now), months - 1) : first.slice(0, 7) < format(sixAgo, 'yyyy-MM') ? new Date(first.slice(0, 7) + '-01T00:00:00') : sixAgo
-    const total = months || Math.max(1, (now.getFullYear() - start.getFullYear()) * 12 + now.getMonth() - start.getMonth() + 1)
-    if (!months && total > 24) {
-      size = 4
-      for (let y = start.getFullYear(); y <= now.getFullYear(); y++) bars.push({ key: String(y), label: String(y), title: String(y), count: 0 })
-    } else {
-      for (let i = 0; i < total; i++) {
-        const d = addMonths(start, i)
-        bars.push({ key: format(d, 'yyyy-MM'), label: format(d, total > 12 ? 'MMM yy' : 'MMM'), title: format(d, 'MMMM yyyy'), count: 0 })
-      }
+    // all time: from the first service, but never fewer than 6 months so the chart is not a single bar
+    const start = range === '6m' ? sixAgo : range === '1y' ? subMonths(startOfMonth(now), 11) : first < format(sixAgo, 'yyyy-MM') ? new Date(first + '-01T00:00:00') : sixAgo
+    const months = Math.max(1, (now.getFullYear() - start.getFullYear()) * 12 + now.getMonth() - start.getMonth() + 1)
+    const groups = range === 'all' ? Math.min(6, months) : months
+    const base = Math.floor(months / groups), extra = months % groups
+    for (let g = 0, m = 0; g < groups; g++) {
+      const size = base + (g < extra ? 1 : 0)
+      const from = addMonths(start, m), to = addMonths(start, m + size - 1)
+      const bar = { key: format(from, 'yyyy-MM'), label: size > 1 ? `${format(from, 'MMM')}–${format(to, 'MMM')}` : format(from, 'MMM'), title: size > 1 ? `${format(from, 'MMM')} – ${format(to, 'MMM')}` : format(from, 'MMMM'), count: 0 }
+      bars.push(bar)
+      for (let i = 0; i < size; i++) at.set(format(addMonths(start, m + i), 'yyyy-MM'), bar)
+      m += size
     }
   }
-  const at = new Map(bars.map(b => [b.key, b]))
-  for (const d of dates) { const b = at.get(d.slice(0, size)); if (b) b.count++ }
+  const len = range === 'month' ? 10 : 7
+  for (const d of dates) { const b = at.get(d.slice(0, len)); if (b) b.count++ }
   return bars
 }
 
@@ -90,7 +91,7 @@ export default function AnalyticsSettings() {
   const period = RANGES.find(r => r.id === range)!.period
   const pct = (b: Bar) => Math.max(3, (b.count / max) * 100)
   const showValues = bars.length <= 12
-  const everyNth = range === 'month' ? 5 : bars.length <= 12 ? 1 : Math.ceil(bars.length / 8) // about 8 labels along the bottom
+  const everyNth = range === 'month' ? 5 : 1 // day labels: 1, 6, 11 ...
 
   return (
     <>
