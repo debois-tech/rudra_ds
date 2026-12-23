@@ -117,12 +117,12 @@ export function DateTimePicker({ value = '', onChange, mode = 'date', required, 
     const selectedHour = value ? currentTime.getHours() : 0
     const selectedMinute = value ? currentTime.getMinutes() : 0
     const chooseTime = (hour: number, minute: number) => onChange(`${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`)
-    return <div ref={rootRef} className="relative min-w-0"><button ref={buttonRef} type="button" aria-label="Select time" aria-expanded={open} onClick={() => setOpen(!open)} className={cn('flex h-11 w-full min-w-0 items-center justify-between rounded-xl border border-slate-200 bg-white px-3.5 text-left text-sm text-slate-700 shadow-sm outline-none transition hover:border-amber-300 focus:border-amber-400 focus:ring-2 focus:ring-amber-100', !value && 'text-slate-400', className)}><span>{value ? format(currentTime, 'HH:mm') : 'Select time'}</span><Clock3 className="h-4 w-4 text-slate-400 shrink-0" /></button>{open && portalTarget && createPortal(<div ref={panelRef} style={{ position: 'fixed', left: position.left, top: position.top, width: position.width }} className="z-[100] flex gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xl shadow-slate-900/10"><div className="min-w-0 flex-1"><p className="mb-2 text-[10px] font-semibold uppercase tracking-wide text-slate-400">Hour</p><div className="max-h-[220px] overflow-y-auto pr-1">{hours.map(hour => <button autoFocus={hour === selectedHour} type="button" key={hour} onClick={() => chooseTime(hour, selectedMinute)} className={cn('mb-1 block w-full rounded-lg px-3 py-2 text-center text-xs text-slate-700 hover:bg-amber-50', hour === selectedHour && 'bg-amber-400 font-semibold text-slate-950')}>{String(hour).padStart(2, '0')}</button>)}</div></div><div className="min-w-0 flex-1"><p className="mb-2 text-[10px] font-semibold uppercase tracking-wide text-slate-400">Minute</p><div className="max-h-[220px] overflow-y-auto pr-1">{minutes.map(minute => <button type="button" key={minute} onClick={() => chooseTime(selectedHour, minute)} className={cn('mb-1 block w-full rounded-lg px-3 py-2 text-center text-xs text-slate-700 hover:bg-amber-50', minute === selectedMinute && 'bg-amber-400 font-semibold text-slate-950')}>{String(minute).padStart(2, '0')}</button>)}</div></div></div>, portalTarget)}</div>
+    return <div ref={rootRef} className="relative min-w-0"><button ref={buttonRef} type="button" aria-label="Select time" aria-expanded={open} onClick={() => setOpen(!open)} className={cn('flex h-11 w-full min-w-0 items-center justify-between rounded-[10px] border border-input bg-white px-3.5 text-left text-sm text-slate-700 shadow-xs outline-none transition hover:border-slate-900 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/40', !value && 'text-slate-400', className)}><span>{value ? format(currentTime, 'HH:mm') : 'Select time'}</span><Clock3 className="h-4 w-4 text-slate-400 shrink-0" /></button>{open && portalTarget && createPortal(<div ref={panelRef} style={{ position: 'fixed', left: position.left, top: position.top, width: position.width }} className="z-[100] flex gap-3 rounded-2xl border-2 border-slate-300 bg-white p-4 shadow-xl shadow-slate-900/10"><div className="min-w-0 flex-1"><p className="mb-2 text-[10px] font-semibold uppercase tracking-wide text-slate-500">Hour</p><div className="max-h-[220px] overflow-y-auto pr-1">{hours.map(hour => <button autoFocus={hour === selectedHour} type="button" key={hour} onClick={() => chooseTime(hour, selectedMinute)} className={cn('mb-1 block w-full rounded-lg px-3 py-2 text-center text-xs text-slate-700 hover:bg-amber-50', hour === selectedHour && 'bg-amber-400 font-semibold text-slate-900')}>{String(hour).padStart(2, '0')}</button>)}</div></div><div className="min-w-0 flex-1"><p className="mb-2 text-[10px] font-semibold uppercase tracking-wide text-slate-500">Minute</p><div className="max-h-[220px] overflow-y-auto pr-1">{minutes.map(minute => <button type="button" key={minute} onClick={() => chooseTime(selectedHour, minute)} className={cn('mb-1 block w-full rounded-lg px-3 py-2 text-center text-xs text-slate-700 hover:bg-amber-50', minute === selectedMinute && 'bg-amber-400 font-semibold text-slate-900')}>{String(minute).padStart(2, '0')}</button>)}</div></div></div>, portalTarget)}</div>
   }
 
   return (
     <div ref={rootRef} className="relative min-w-0 w-full">
-      <div ref={dateFieldRef} className={cn('flex h-11 w-full min-w-0 items-center overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:border-amber-300 focus-within:border-amber-400 focus-within:ring-2 focus-within:ring-amber-100', className, invalid && 'border-red-500 hover:border-red-500 focus-within:border-red-500 focus-within:ring-red-100')} aria-invalid={invalid || undefined}>
+      <div ref={dateFieldRef} className={cn('flex h-11 w-full min-w-0 items-center overflow-hidden rounded-[10px] border border-input bg-white shadow-xs transition hover:border-slate-900 focus-within:border-emerald-600 focus-within:ring-2 focus-within:ring-emerald-600/40', className, invalid && 'border-red-500 hover:border-red-500 focus-within:border-red-500 focus-within:ring-red-100')} aria-invalid={invalid || undefined}>
         <input
           type="text"
           inputMode="numeric"
@@ -144,19 +144,19 @@ export function DateTimePicker({ value = '', onChange, mode = 'date', required, 
           aria-label="Open calendar"
           aria-expanded={open}
           onClick={() => { setOpen(!open); setView('days') }}
-          className="flex h-full shrink-0 items-center px-2 sm:px-2.5 text-slate-400 transition hover:text-amber-600 cursor-pointer"
+          className="flex h-full shrink-0 items-center px-2 sm:px-2.5 text-slate-400 transition hover:text-emerald-600 cursor-pointer"
         >
           <CalendarDays className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
         </button>
       </div>
       {open && mode === 'date' && (
-        portalTarget && createPortal(<div ref={panelRef} style={{ position: 'fixed', left: position.left, top: position.top }} className="z-[100] w-[280px] rounded-2xl border border-slate-200 bg-white p-3 shadow-xl shadow-slate-900/10">
+        portalTarget && createPortal(<div ref={panelRef} style={{ position: 'fixed', left: position.left, top: position.top }} className="z-[100] w-[280px] rounded-2xl border-2 border-slate-300 bg-white p-3 shadow-xl shadow-slate-900/10">
           <div className="mb-2 flex items-center justify-between">
-            <button type="button" onClick={() => setMonth(addMonths(month, -1))} className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"><ChevronLeft className="h-4 w-4" /></button>
+            <button type="button" aria-label="Previous month" onClick={() => setMonth(addMonths(month, -1))} className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"><ChevronLeft className="h-4 w-4" /></button>
             <div className="flex items-center gap-1"><button type="button" onClick={() => setView(view === 'months' ? 'days' : 'months')} className="rounded-lg bg-slate-50 px-2 py-1 text-xs font-semibold text-slate-800 hover:bg-amber-50">{monthNames[month.getMonth()]}</button><button type="button" onClick={() => setView(view === 'years' ? 'days' : 'years')} className="rounded-lg bg-slate-50 px-2 py-1 text-xs font-semibold text-slate-800 hover:bg-amber-50">{getYear(month)}</button></div>
-            <button type="button" onClick={() => setMonth(addMonths(month, 1))} className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"><ChevronRight className="h-4 w-4" /></button>
+            <button type="button" aria-label="Next month" onClick={() => setMonth(addMonths(month, 1))} className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"><ChevronRight className="h-4 w-4" /></button>
           </div>
-          <div className="grid grid-cols-7 text-center text-[10px] font-semibold uppercase text-slate-400">{['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map(day => <span key={day} className="py-1">{day}</span>)}</div>
+          <div className="road-thead mb-1 grid grid-cols-7 rounded-md text-center text-[10px] font-semibold uppercase">{['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map(day => <span key={day} className="py-1">{day}</span>)}</div>
           {view === 'days' && <div className="grid grid-cols-7 gap-1">
             {days.map(day => {
               const formattedDay = format(day, 'yyyy-MM-dd')
@@ -178,8 +178,8 @@ export function DateTimePicker({ value = '', onChange, mode = 'date', required, 
                   onClick={() => { onChange(formattedDay); setOpen(false) }}
                   className={cn(
                     'h-8 rounded-lg text-xs transition hover:bg-amber-50',
-                    day.getMonth() !== month.getMonth() && 'text-slate-300',
-                    value && isSameDay(day, selected) && day.getMonth() === month.getMonth() && 'bg-amber-400 font-semibold text-slate-950 hover:bg-amber-400'
+                    day.getMonth() !== month.getMonth() && 'text-slate-400',
+                    value && isSameDay(day, selected) && day.getMonth() === month.getMonth() && 'bg-amber-400 font-semibold text-slate-900 hover:bg-amber-400'
                   )}
                 >
                   {day.getDate()}
@@ -187,8 +187,8 @@ export function DateTimePicker({ value = '', onChange, mode = 'date', required, 
               )
             })}
           </div>}
-          {view === 'months' && <div className="grid grid-cols-3 gap-2">{monthNames.map((name, index) => <button type="button" key={name} onClick={() => { setMonth(setDateMonth(month, index)); setView('days') }} className={cn('rounded-lg px-2 py-2 text-xs text-slate-700 hover:bg-amber-50', index === month.getMonth() && 'bg-amber-400 font-semibold text-slate-950')}>{name.slice(0, 3)}</button>)}</div>}
-          {view === 'years' && <div className="flex max-h-[232px] flex-col gap-1 overflow-y-auto pr-1">{years.map(year => <button ref={year === currentYear ? currentYearRef : undefined} type="button" key={year} onClick={() => { setMonth(setDateYear(month, year)); setView('months') }} className={cn('rounded-lg px-3 py-2 text-left text-xs text-slate-700 hover:bg-amber-50', year === getYear(month) && 'bg-amber-400 font-semibold text-slate-950')}>{year}</button>)}</div>}
+          {view === 'months' && <div className="grid grid-cols-3 gap-2">{monthNames.map((name, index) => <button type="button" key={name} onClick={() => { setMonth(setDateMonth(month, index)); setView('days') }} className={cn('rounded-lg px-2 py-2 text-xs text-slate-700 hover:bg-amber-50', index === month.getMonth() && 'bg-amber-400 font-semibold text-slate-900')}>{name.slice(0, 3)}</button>)}</div>}
+          {view === 'years' && <div className="flex max-h-[232px] flex-col gap-1 overflow-y-auto pr-1">{years.map(year => <button ref={year === currentYear ? currentYearRef : undefined} type="button" key={year} onClick={() => { setMonth(setDateYear(month, year)); setView('months') }} className={cn('rounded-lg px-3 py-2 text-left text-xs text-slate-700 hover:bg-amber-50', year === getYear(month) && 'bg-amber-400 font-semibold text-slate-900')}>{year}</button>)}</div>}
         </div>, portalTarget)
       )}
     </div>

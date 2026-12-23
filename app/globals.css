@@ -228,7 +228,8 @@ html:has([data-landing]) { scroll-behavior: auto; }
 /* Landing page roads: rough ground, lane markings and guard rails. Scrolling shifts background-position. */
 .roadside {
   background-color: #edf0f1;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='640' shape-rendering='crispEdges'%3E%3Cpath fill='%23969fa6' d='M152 404h4v4h-4zM72 548h12v4h-12zM88 548h4v4h-4zM96 548h12v4h-12zM372 596h12v4h-12zM388 596h4v4h-4zM396 596h12v4h-12zM516 216h12v4h-12zM532 216h4v4h-4zM540 216h12v4h-12zM68 244h4v4h-4zM80 244h4v4h-4zM564 432h12v4h-12zM580 432h4v4h-4zM588 432h12v4h-12zM576 124h12v4h-12zM592 124h4v4h-4zM600 124h12v4h-12zM596 60h8v4h-8zM612 60h24v4h-24zM224 44h12v4h-12zM240 44h4v4h-4zM248 44h12v4h-12zM136 296h12v4h-12zM152 296h4v4h-4zM144 552h4v4h-4zM156 552h4v4h-4zM584 312h12v4h-12zM600 312h4v4h-4zM608 312h12v4h-12zM184 104h12v4h-12zM200 104h4v4h-4zM208 508h12v4h-12zM224 508h4v4h-4zM436 320h12v4h-12zM452 320h4v4h-4zM304 252h4v4h-4zM304 536h12v4h-12zM320 536h4v4h-4zM348 456h4v4h-4zM360 456h4v4h-4zM72 120h4v4h-4zM428 168h12v4h-12zM444 168h4v4h-4z'/%3E%3C/svg%3E");
+  /* The first layer fades the marks; transparent unless --road-veil is set */
+  background-image: linear-gradient(var(--road-veil, transparent), var(--road-veil, transparent)), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='640' shape-rendering='crispEdges'%3E%3Cpath fill='%23969fa6' d='M152 404h4v4h-4zM72 548h12v4h-12zM88 548h4v4h-4zM96 548h12v4h-12zM372 596h12v4h-12zM388 596h4v4h-4zM396 596h12v4h-12zM516 216h12v4h-12zM532 216h4v4h-4zM540 216h12v4h-12zM68 244h4v4h-4zM80 244h4v4h-4zM564 432h12v4h-12zM580 432h4v4h-4zM588 432h12v4h-12zM576 124h12v4h-12zM592 124h4v4h-4zM600 124h12v4h-12zM596 60h8v4h-8zM612 60h24v4h-24zM224 44h12v4h-12zM240 44h4v4h-4zM248 44h12v4h-12zM136 296h12v4h-12zM152 296h4v4h-4zM144 552h4v4h-4zM156 552h4v4h-4zM584 312h12v4h-12zM600 312h4v4h-4zM608 312h12v4h-12zM184 104h12v4h-12zM200 104h4v4h-4zM208 508h12v4h-12zM224 508h4v4h-4zM436 320h12v4h-12zM452 320h4v4h-4zM304 252h4v4h-4zM304 536h12v4h-12zM320 536h4v4h-4zM348 456h4v4h-4zM360 456h4v4h-4zM72 120h4v4h-4zM428 168h12v4h-12zM444 168h4v4h-4z'/%3E%3C/svg%3E");
   background-size: 640px 640px;
 }
 .roadside-strip {
@@ -241,6 +242,9 @@ html:has([data-landing]) { scroll-behavior: auto; }
 }
 .lane-y {
   background: #2a2d32 linear-gradient(180deg, #f5b800 0 120px, transparent 120px 240px) repeat-y 50% 0 / 10px 240px;
+}
+html:has([data-road]) .lane-x {
+  background-color: #fff;
 }
 .rail-x {
   background: #aab1b7 linear-gradient(90deg, #5b636a 0 36px, transparent 36px 64px) repeat-x 0 50% / 64px 4px;
@@ -263,4 +267,147 @@ html:has([data-landing]) { scroll-behavior: auto; }
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #94a3b8;
+}
+
+/* ═══════════════════════════════════════════
+   Road theme for the signed-in app (same look as the landing page).
+   Scoped to pages that render [data-road] (AppShell), so admin is untouched.
+   Selectors start at <html> so Radix portals (select, sheet) are themed too.
+   ink #181b1f · road #2a2d32 · sign white · marking gold #f5b800 · concrete #edf0f1
+   ═══════════════════════════════════════════ */
+html:has([data-road]) {
+  --background: #edf0f1;
+  --foreground: #181b1f;
+  --card: #fff;
+  --card-foreground: #181b1f;
+  --popover: #fff;
+  --popover-foreground: #181b1f;
+  --primary: #f5b800;
+  --primary-foreground: #181b1f;
+  --secondary: #edf0f1;
+  --secondary-foreground: #181b1f;
+  --muted: #edf0f1;
+  --muted-foreground: #525a62;
+  --accent: #edf0f1;
+  --accent-foreground: #181b1f;
+  --border: #d5dade;
+  --input: #c5ccd1;
+  --ring: #0d5f40;
+
+  --color-amber-50: #fff8e1;
+  --color-amber-100: #ffefb8;
+  --color-amber-200: #ffe27a;
+  --color-amber-300: #ffd23d;
+  --color-amber-400: #f5b800;
+  --color-amber-500: #f5b800;
+  --color-amber-600: #b88900;
+  --color-amber-700: #8a6500;
+  --color-amber-800: #6b4e00;
+  --color-amber-900: #4a3600;
+
+  --color-slate-50: #f5f7f7;
+  --color-slate-100: #edf0f1;
+  --color-slate-200: #d5dade;
+  --color-slate-300: #b9c0c5;
+  --color-slate-400: #6b747c;
+  --color-slate-500: #525a62;
+  --color-slate-600: #434a51;
+  --color-slate-700: #33383e;
+  --color-slate-800: #24272c;
+  --color-slate-900: #181b1f;
+
+  --color-emerald-50: #e6f2ec;
+  --color-emerald-100: #cfe6da;
+  --color-emerald-200: #a3cfb9;
+  --color-emerald-500: #0d7a51;
+  --color-emerald-600: #0d5f40;
+  --color-emerald-700: #0a4d34;
+  --color-green-50: #e6f2ec;
+  --color-green-100: #cfe6da;
+  --color-green-200: #a3cfb9;
+  --color-green-500: #0d7a51;
+  --color-green-600: #0d5f40;
+  --color-green-700: #0a4d34;
+}
+/* Fainter ground marks behind the signed-in pages: raise the last number to fade them more */
+[data-road] {
+  --road-veil: rgb(237 240 241 / 0.65);
+}
+html:has([data-road]) body {
+  font-family: var(--font-road), system-ui, sans-serif;
+}
+html:has([data-road]) :is(h1, h2, h3) {
+  font-family: var(--font-road-cond), var(--font-road), system-ui, sans-serif;
+}
+html:has([data-road]) :is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"]) {
+  background-color: #fff;
+}
+/* Primary buttons: gold with an ink edge, as on the landing page */
+html:has([data-road]) [data-slot="button"][data-variant="default"] {
+  border: 2px solid #181b1f;
+  font-weight: 700;
+}
+html:has([data-road]) [data-slot="button"]:active {
+  transform: scale(0.98);
+}
+html:has([data-road]) .skeleton {
+  background: linear-gradient(90deg, #edf0f1 25%, #dfe3e6 50%, #edf0f1 75%);
+  background-size: 200% 100%;
+}
+
+@layer components {
+  /* Page header card: white with a gold underline */
+  .road-sign {
+    margin: 3px;
+    background: #fff;
+    color: #181b1f;
+    border: 2px solid #d5dade;
+    border-bottom: 4px solid #f5b800;
+    border-radius: 1.25rem;
+  }
+  /* White content panel */
+  .road-panel {
+    background: #fff;
+    border: 2px solid #d5dade;
+    border-radius: 1rem;
+  }
+  /* White header row for tables and lists */
+  .road-thead {
+    background: #fff;
+    color: #181b1f;
+    border-bottom: 2px solid #d5dade;
+  }
+}
+/* Secondary action on the header card. Unlayered so it beats the ghost button's hover utilities. */
+.road-sign .road-sign-btn {
+  border: 2px solid #181b1f;
+  color: #181b1f;
+  font-weight: 700;
+  background: transparent;
+}
+.road-sign .road-sign-btn:hover {
+  background: rgb(24 27 31 / 0.1);
+  color: #181b1f;
+}
+.road-sign :focus-visible {
+  outline: 2px solid #181b1f;
+  outline-offset: 2px;
+}
+
+/* Page content eases in on navigation. Opacity only: a transform would trap fixed overlays. */
+@keyframes roadEnter {
+  from { opacity: 0; }
+}
+.road-enter {
+  animation: roadEnter 220ms ease-out;
+}
+/* Loading: a short stretch of road with moving lane markings */
+@keyframes roadDrive {
+  to { background-position-x: -140px; }
+}
+.road-loader {
+  animation: roadDrive 0.7s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .road-enter, .road-loader { animation: none; }
 }

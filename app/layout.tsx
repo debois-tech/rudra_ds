@@ -92,11 +92,10 @@ const jsonLd = {
   name: "MotoAdmin",
   applicationCategory: "BusinessApplication",
   operatingSystem: "Web",
-  offers: {
-    "@type": "Offer",
-    price: "0",
-    priceCurrency: "INR",
-  },
+  offers: [
+    { "@type": "Offer", name: "Pay every month", price: "1620", priceCurrency: "INR" },
+    { "@type": "Offer", name: "Pay once a year", price: "12000", priceCurrency: "INR" },
+  ],
   description:
     "MotoAdmin is the #1 driving school management platform in India. Manage students, vehicles, fleet, documents, services and revenue all in one place.",
   url: BASE_URL,

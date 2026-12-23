@@ -45,7 +45,7 @@ const plans = [
     price: "₹12,000",
     per: "/year",
     href: null,
-    items: ["12,000 WhatsApp Alerts a Year", "No Monthly or Daily Limit", ...businessItems],
+    items: ["12,000 WhatsApp Alerts (expire yearly)", "No Monthly or Daily Limit", ...businessItems],
     card: "bg-[#f5b800] text-[#181b1f]",
     accent: "",
     button: "border-[#181b1f] bg-[#181b1f] text-white",
@@ -386,7 +386,7 @@ function DemoModal({ onClose }: { onClose: () => void }) {
                   id="demo-school"
                   required
                   type="text"
-                  placeholder="e.g. Rudra Driving School"
+                  placeholder="e.g. ABC Driving School"
                   value={form.school_name}
                   onChange={(e) => setForm({ ...form, school_name: e.target.value })}
                   className={field}

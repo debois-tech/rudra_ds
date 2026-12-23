@@ -3,14 +3,14 @@
 import { useEffect, useState } from 'react';
 import { customerApi, type CustomerSort as SortKey, type CustomerVehicleFilter as VehicleFilter } from '@/lib/api';
 import type { CustomerDashboardView } from '@/lib/types';
-import { Users, Plus, Search, Eye, Wrench, Trash2, Loader2, Car, ArrowUpDown } from 'lucide-react';
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Users, Search, Eye, Wrench, Trash2, Loader2, Car, ArrowUpDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { NewServiceButton } from '@/components/new-service-button';
+import { PageHeader } from '@/components/page-header';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { FILTER_TRIGGER_CLASS, FILTER_ITEM_CLASS } from '@/lib/ui-constants';
 import Link from 'next/link';
-import { format } from 'date-fns';
 import { toast } from 'sonner';
 
 const SORT_OPTIONS: { value: SortKey; label: string }[] = [
@@ -21,6 +21,8 @@ const SORT_OPTIONS: { value: SortKey; label: string }[] = [
   { value: 'services', label: 'Most services' },
   { value: 'revenue', label: 'Highest revenue' },
 ];
+
+const ROW_ACTION_CLASS = 'h-8 w-8 p-0 rounded-lg border-slate-200 text-slate-600 hover:text-amber-800 hover:border-amber-400 hover:bg-amber-50';
 
 export default function CustomersPage() {
   const [customers, setCustomers] = useState<CustomerDashboardView[]>([]);
@@ -34,6 +36,7 @@ export default function CustomersPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [deleting, setDeleting] = useState<string | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<{ id: string; name: string } | null>(null);
   const [sortBy, setSortBy] = useState<SortKey>('newest');
   const [vehicleFilter, setVehicleFilter] = useState<VehicleFilter>('all');
 
@@ -76,7 +79,6 @@ export default function CustomersPage() {
   }
 
   async function handleDelete(id: string, name: string) {
-    if (!confirm(`Delete customer "${name}"? This will also delete their vehicles and service records.`)) return;
     setDeleting(id);
     try {
       await customerApi.delete(id);
@@ -92,26 +94,27 @@ export default function CustomersPage() {
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 py-2">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Customers</h1>
-          <p className="text-slate-500 mt-1 font-medium">
-            {`${total.toLocaleString('en-IN')} total customers`}
-          </p>
-        </div>
-        <Link href="/dashboard/services/new">
-          <Button className="bg-gradient-to-r from-amber-400 to-amber-600 hover:from-amber-500 hover:to-amber-700 text-black rounded-xl h-10 px-5 font-medium shadow-sm border border-amber-600/20">
-            <Plus className="h-4 w-4 mr-2" /> New Customer
-          </Button>
-        </Link>
-      </div>
+      <ConfirmDialog
+        open={!!pendingDelete}
+        onOpenChange={o => { if (!o) setPendingDelete(null); }}
+        title="Delete customer?"
+        description={pendingDelete && `Delete "${pendingDelete.name}"? This will also delete their vehicles and service records.`}
+        onConfirm={() => {
+          if (pendingDelete) handleDelete(pendingDelete.id, pendingDelete.name);
+          setPendingDelete(null);
+        }}
+      />
+      <PageHeader showOrg={false} title="Customers" subtitle={`${total.toLocaleString('en-IN')} total customers`}>
+        <NewServiceButton />
+      </PageHeader>
 
-      <Card className="rounded-2xl shadow-sm border-slate-200 overflow-hidden">
-        <CardHeader className="bg-white border-b border-slate-100 pb-4 pt-5 px-6">
+      <div className="road-panel overflow-hidden">
+        <div className="border-b-2 border-slate-100 p-4 sm:px-6">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <div className="flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 flex-1 min-w-0 sm:max-w-sm focus-within:ring-2 focus-within:ring-amber-100 focus-within:border-amber-300 transition-all">
+            <div className="flex items-center gap-3 border-2 border-slate-200 rounded-[10px] px-3 py-1.5 flex-1 min-w-0 sm:max-w-sm focus-within:ring-2 focus-within:ring-emerald-600/25 focus-within:border-emerald-600 transition-colors">
               <Search className="h-4 w-4 text-slate-400 shrink-0" />
               <input
+                aria-label="Search customers"
                 placeholder="Search by name, mobile, or registration ID..."
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
@@ -144,17 +147,17 @@ export default function CustomersPage() {
               </Select>
             </div>
           </div>
-        </CardHeader>
-        <CardContent className="p-0">
+        </div>
+        <div>
           {loading ? (
             <div className="flex justify-center py-20">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-amber-500" />
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-emerald-600" />
             </div>
           ) : loadError ? (
             <div className="text-center py-20">
               <p className="text-slate-700 font-semibold mb-1">Couldn&apos;t load customers</p>
               <p className="text-slate-500 text-sm mb-4">The request failed or timed out.</p>
-              <Button variant="outline" className="rounded-xl font-medium" onClick={() => { setLoading(true); setLoadError(false); setReloadKey(k => k + 1); }}>Retry</Button>
+              <Button variant="outline" className="rounded-[10px] font-medium" onClick={() => { setLoading(true); setLoadError(false); setReloadKey(k => k + 1); }}>Retry</Button>
             </div>
           ) : customers.length === 0 && vehicleFilter === 'all' ? (
             <div className="text-center py-20">
@@ -163,9 +166,9 @@ export default function CustomersPage() {
               </div>
               <p className="text-slate-500 font-medium mb-4">{debouncedSearch ? 'No customers found matching that query' : 'No customers yet'}</p>
               {!debouncedSearch && (
-                <Link href="/dashboard/services/new">
-                  <Button variant="outline" className="rounded-xl font-medium">Add First Customer</Button>
-                </Link>
+                <Button asChild variant="outline" className="rounded-[10px] font-medium">
+                  <Link href="/dashboard/services/new">Add First Customer</Link>
+                </Button>
               )}
             </div>
           ) : customers.length === 0 ? (
@@ -174,26 +177,26 @@ export default function CustomersPage() {
                  <Car className="h-8 w-8 text-slate-300" />
               </div>
               <p className="text-slate-500 font-medium mb-4">No customers match this filter</p>
-              <Button variant="outline" className="rounded-xl font-medium" onClick={() => { setRefreshing(true); setVehicleFilter('all'); }}>Clear filter</Button>
+              <Button variant="outline" className="rounded-[10px] font-medium" onClick={() => { setRefreshing(true); setVehicleFilter('all'); }}>Clear filter</Button>
             </div>
           ) : (
             <div className={`overflow-x-auto transition-opacity ${refreshing ? 'opacity-50 pointer-events-none' : ''}`}>
-              <table className="w-full text-sm text-left whitespace-nowrap">
-                <thead>
-                  <tr className="border-b border-slate-100 bg-slate-50/50">
-                    <th className="py-4 px-6 font-semibold text-slate-500 text-xs uppercase tracking-wider">Customer</th>
-                    <th className="py-4 px-6 font-semibold text-slate-500 text-xs uppercase tracking-wider hidden md:table-cell">Contact Info</th>
-                    <th className="py-4 px-6 font-semibold text-slate-500 text-xs uppercase tracking-wider hidden lg:table-cell">Reg ID</th>
-                    <th className="py-4 px-6 font-semibold text-slate-500 text-xs uppercase tracking-wider text-center">Stats</th>
-                    <th className="py-4 px-6 font-semibold text-slate-500 text-xs uppercase tracking-wider text-right">Actions</th>
+              <table className="w-full text-sm text-left whitespace-nowrap max-sm:block max-sm:whitespace-normal">
+                <thead className="max-sm:hidden">
+                  <tr className="road-thead text-xs uppercase tracking-wider">
+                    <th className="py-3.5 px-3 sm:px-6 font-semibold">Customer</th>
+                    <th className="py-3.5 px-3 sm:px-6 font-semibold hidden md:table-cell">Contact Info</th>
+                    <th className="py-3.5 px-3 sm:px-6 font-semibold hidden lg:table-cell">Reg ID</th>
+                    <th className="py-3.5 px-3 sm:px-6 font-semibold text-center">Stats</th>
+                    <th className="py-3.5 px-3 sm:px-6 font-semibold text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-slate-100 max-sm:block">
                   {customers.map((c) => (
-                    <tr key={c.c_id} className="hover:bg-amber-50/30 transition-colors group">
-                      <td className="py-4 px-6">
+                    <tr key={c.c_id} className="hover:bg-amber-50 transition-colors max-sm:grid max-sm:grid-cols-[minmax(0,1fr)_auto] max-sm:items-center">
+                      <td className="py-4 px-3 sm:px-6">
                         <div className="flex items-center gap-3">
-                           <div className="h-9 w-9 rounded-full bg-amber-100 flex items-center justify-center text-amber-700 font-bold border border-amber-200">
+                           <div className="hidden sm:flex h-9 w-9 shrink-0 rounded-full bg-emerald-600 items-center justify-center text-white font-bold">
                              {c.c_name.charAt(0).toUpperCase()}
                            </div>
                            <div>
@@ -202,42 +205,42 @@ export default function CustomersPage() {
                            </div>
                         </div>
                       </td>
-                      <td className="py-4 px-6 hidden md:table-cell">
+                      <td className="py-4 px-3 sm:px-6 hidden md:table-cell">
                          <p className="font-medium text-slate-700">{c.c_mobile}</p>
                          {c.c_email && <p className="text-xs text-slate-500">{c.c_email}</p>}
                       </td>
-                      <td className="py-4 px-6 hidden lg:table-cell">
-                         <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-mono font-medium bg-slate-100 text-slate-600 border border-slate-200">
+                      <td className="py-4 px-3 sm:px-6 hidden lg:table-cell">
+                         <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-mono font-bold text-slate-900 border-2 border-slate-200">
                            {c.c_registration_id}
                          </span>
                       </td>
-                      <td className="py-3 px-6 text-center">
-                         <div className="flex items-center justify-center gap-2">
-                           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-100" title="Vehicles">
+                      <td className="py-3 px-3 sm:px-6 text-center max-sm:pb-1">
+                         <div className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2">
+                           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200" title="Vehicles">
                              <Car className="h-3 w-3" /> {c.vehicle_count}
                            </span>
-                           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-100" title="Services">
+                           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200" title="Services">
                              <Wrench className="h-3 w-3" /> {c.service_count}
                            </span>
                          </div>
                       </td>
-                      <td className="py-4 px-6">
+                      <td className="py-4 px-3 sm:px-6 max-sm:col-span-2 max-sm:pt-0 max-sm:pb-3">
                          <div className="flex items-center justify-end gap-2">
-                          <Link href={`/dashboard/customers/${c.c_id}`}>
-                            <Button variant="outline" size="sm" className="h-8 w-8 p-0 rounded-lg border-slate-200 text-slate-600 hover:text-amber-700 hover:border-amber-200 hover:bg-amber-50" title="View Details">
+                          <Button asChild variant="outline" size="sm" className={ROW_ACTION_CLASS}>
+                            <Link href={`/dashboard/customers/${c.c_id}`} title="View Details">
                               <Eye className="h-4 w-4" />
-                            </Button>
-                          </Link>
-                          <Link href={`/dashboard/services/new?customer=${c.c_id}`}>
-                            <Button variant="outline" size="sm" className="h-8 w-8 p-0 rounded-lg border-slate-200 text-slate-600 hover:text-amber-700 hover:border-amber-200 hover:bg-amber-50" title="New Service">
+                            </Link>
+                          </Button>
+                          <Button asChild variant="outline" size="sm" className={ROW_ACTION_CLASS}>
+                            <Link href={`/dashboard/services/new?customer=${c.c_id}`} title="New Service">
                               <Wrench className="h-4 w-4" />
-                            </Button>
-                          </Link>
+                            </Link>
+                          </Button>
                           <Button
                             variant="outline"
                             size="sm"
-                            className="h-8 w-8 p-0 rounded-lg border-slate-200 text-slate-600 hover:text-red-600 hover:border-red-200 hover:bg-red-50"
-                            onClick={() => handleDelete(c.c_id, c.c_name)}
+                            className="h-8 w-8 p-0 rounded-lg border-slate-200 text-slate-600 hover:text-red-600 hover:border-red-300 hover:bg-red-50"
+                            onClick={() => setPendingDelete({ id: c.c_id, name: c.c_name })}
                             disabled={deleting === c.c_id}
                             title="Delete Customer"
                           >
@@ -251,15 +254,15 @@ export default function CustomersPage() {
               </table>
               {hasMore && (
                 <div className="flex justify-center border-t border-slate-100 p-4">
-                  <Button variant="outline" onClick={loadMore} disabled={loadingMore} className="rounded-xl font-medium">
+                  <Button variant="outline" onClick={loadMore} disabled={loadingMore} className="rounded-[10px] font-medium">
                     {loadingMore ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null} Load more
                   </Button>
                 </div>
               )}
             </div>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </div>
   );
 }

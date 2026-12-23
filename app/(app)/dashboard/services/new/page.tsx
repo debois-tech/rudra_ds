@@ -1,6 +1,7 @@
 'use client';
 
 import { Suspense, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { customerApi, vehicleApi, serviceTypeApi, serviceApi, normPlate } from '@/lib/api';
 import type {
@@ -15,7 +16,7 @@ import type {
   LicenceServiceFormData,
 } from '@/lib/types';
 import { Loader2, Search, User, Car, FileText, ArrowLeft } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
@@ -30,14 +31,19 @@ const withVehicles = <T extends object>(c: T, vehicles: Vehicle[]) => ({
   vehicle_numbers: vehicles.map(v => v.v_number),
 });
 
+const LABEL_CLASS = 'text-xs uppercase font-bold tracking-wider text-slate-600';
+const PLATE_CLASS = 'inline-flex items-center rounded border-2 border-slate-900 bg-white px-1.5 py-0.5 font-mono text-xs font-bold text-slate-900';
+const PANEL_HEADER_CLASS = 'border-b-2 border-slate-100 px-5 py-3';
+const PANEL_TITLE_CLASS = 'flex items-center gap-2 text-xl font-extrabold text-slate-900';
+
 export default function NewServicePage() {
   return (
     <Suspense
       fallback={
         <div className="flex items-center justify-center min-h-[60vh]">
           <div className="flex flex-col items-center gap-3">
-            <div className="animate-spin rounded-full h-8 w-8 border-2 border-amber-500 border-t-transparent" />
-            <p className="text-sm text-slate-400">Loading service form...</p>
+            <div className="animate-spin rounded-full h-8 w-8 border-2 border-emerald-600 border-t-transparent" />
+            <p className="text-sm text-slate-500">Loading service form...</p>
           </div>
         </div>
       }
@@ -183,8 +189,22 @@ function NewServicePageContent() {
         if (!cancelled) setSearching(false);
       }
     }, 300);
-    return () => { cancelled = true; clearTimeout(t); };
+    return () => { cancelled = true; clearTimeout(t); setSearching(false); };
   }, [custName, custMobile, custCarNumber, lastEdited]);
+
+  // While services are being saved, nothing else (nav included) can be clicked, focused or typed
+  // into, and closing or reloading the tab asks first. The overlay below sits outside the inert app.
+  useEffect(() => {
+    if (!submittingCart) return;
+    const app = document.querySelector<HTMLElement>('[data-road]');
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    if (app) app.inert = true;
+    window.addEventListener('beforeunload', warn);
+    return () => {
+      if (app) app.inert = false;
+      window.removeEventListener('beforeunload', warn);
+    };
+  }, [submittingCart]);
 
   // Existing customer picked from the dropdown — autofill everything else,
   // no re-typing.
@@ -445,9 +465,9 @@ function NewServicePageContent() {
 
   const types = category ? typesByCategory[category] : undefined;
 
-  const CATEGORIES: { key: Category; label: string; hint: string; Icon: typeof Car; selected: string; icon: string }[] = [
-    { key: 'vehicle', label: 'Vehicle Service', hint: 'Fitness, Tax, PUC, Permit, etc.', Icon: Car, selected: 'border-amber-400 bg-amber-50/50', icon: 'bg-amber-50 border-amber-100 text-amber-600' },
-    { key: 'licence', label: 'Licence Service', hint: 'New DL, Learning, Renewal, etc.', Icon: FileText, selected: 'border-violet-400 bg-violet-50/50', icon: 'bg-violet-50 border-violet-100 text-violet-600' },
+  const CATEGORIES: { key: Category; label: string; hint: string; Icon: typeof Car; icon: string }[] = [
+    { key: 'vehicle', label: 'Vehicle Service', hint: 'Fitness, Tax, PUC, Permit, etc.', Icon: Car, icon: 'bg-amber-400 text-slate-900' },
+    { key: 'licence', label: 'Licence Service', hint: 'New DL, Learning, Renewal, etc.', Icon: FileText, icon: 'bg-emerald-600 text-white' },
   ];
 
   const isCartActive = cart.length > 0 && !!selectedCustomer;
@@ -460,67 +480,60 @@ function NewServicePageContent() {
       <div className={isCartActive ? 'grid grid-cols-1 lg:grid-cols-[1fr_390px] xl:grid-cols-[1fr_430px] gap-6 items-start' : 'space-y-5'}>
         {/* Left Column / Main flow */}
         <div className="space-y-5">
-          <div className="flex items-center gap-4 border-b border-slate-200 pb-5">
-            <Button
-              type="button"
-              variant="outline"
-              size="icon"
-              aria-label="Back to services"
-              onClick={exit}
-              className="h-10 w-10 shrink-0 rounded-full border-slate-200 text-slate-500 hover:text-slate-900 shadow-sm transition-transform duration-150 active:scale-95"
-            >
-              <ArrowLeft className="h-5 w-5" />
-            </Button>
-            <div>
-              <h1 className="text-2xl font-bold tracking-tight text-slate-900">New Service</h1>
-              <p className="text-slate-500 mt-0.5 font-medium">
-                {cart.length > 0 ? `${cart.length} service${cart.length > 1 ? 's' : ''} in cart` : 'Issue a new service to a customer'}
-              </p>
-            </div>
-          </div>
+          <PageHeader
+            title="New Service"
+            subtitle={cart.length > 0 ? `${cart.length} service${cart.length > 1 ? 's' : ''} in cart` : 'Issue a new service to a customer'}
+            back={
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-label="Back to services"
+                onClick={exit}
+                className="road-sign-btn h-10 w-10 shrink-0 rounded-full focus-visible:ring-slate-900"
+              >
+                <ArrowLeft className="h-5 w-5" />
+              </Button>
+            }
+          />
 
           {/* Selected customer banner */}
           {selectedCustomer && (
-            <div className="stack-in flex items-start sm:items-center justify-between gap-3 p-4 bg-white rounded-2xl border border-slate-200 shadow-sm">
+            <div className="stack-in road-panel flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4">
               <div className="flex items-start sm:items-center gap-4 min-w-0 flex-1">
-                <div className="h-12 w-12 shrink-0 rounded-full bg-slate-100 flex items-center justify-center text-slate-700 font-bold border border-slate-200 mt-0.5 sm:mt-0">
+                <div className="h-12 w-12 shrink-0 rounded-full border-2 border-slate-900 bg-white flex items-center justify-center font-[family-name:var(--font-road-cond)] text-2xl font-extrabold text-slate-900 mt-0.5 sm:mt-0">
                   {selectedCustomer.c_name.charAt(0).toUpperCase()}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="font-bold text-slate-900 truncate">{selectedCustomer.c_name}</p>
+                  <p className="font-[family-name:var(--font-road-cond)] text-xl font-extrabold leading-tight text-slate-900 truncate">{selectedCustomer.c_name}</p>
                   <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider truncate">
                     {selectedCustomer.c_mobile} · {selectedCustomer.c_registration_id}
                   </p>
                   {((selectedCustomer.vehicle_numbers && selectedCustomer.vehicle_numbers.length > 0) || (vehicles && vehicles.length > 0)) && (
                     <div className="flex flex-wrap items-center gap-1.5 mt-2">
-                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-400 shrink-0">
-                        <Car className="h-3 w-3 text-slate-400" />
-                      </span>
+                      <Car className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden />
                       {[...new Set([
                         ...(selectedCustomer.vehicle_numbers || []),
                         ...(vehicles?.map(v => v.v_number.trim().toUpperCase()) || []),
                       ])].map((vNum) => (
-                        <span
-                          key={vNum}
-                          className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-slate-100 text-slate-700 border border-slate-200 tracking-wide"
-                        >
+                        <span key={vNum} className={PLATE_CLASS}>
                           {vNum}
                         </span>
                       ))}
                     </div>
                   )}
                   {cart.length > 0 && (
-                    <p className="mt-2 text-[11px] font-medium text-slate-500">
+                    <p className="mt-2 text-xs font-medium text-slate-500">
                       Customer is locked while the cart has services. Remove them or create the services to switch.
                     </p>
                   )}
                 </div>
               </div>
               <Button
-                variant="ghost"
+                variant="outline"
                 size="sm"
                 disabled={cart.length > 0}
-                className="shrink-0 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg self-start sm:self-center"
+                className="shrink-0 rounded-[10px] border-2 border-slate-300 font-bold text-slate-900 hover:border-slate-900 self-start sm:self-center"
                 onClick={changeCustomer}
               >
                 Change Customer
@@ -530,29 +543,28 @@ function NewServicePageContent() {
 
           {/* Step 1: Customer details */}
           {!selectedCustomer && (
-            <Card className="rounded-2xl shadow-sm border-slate-200 overflow-hidden">
-              <CardHeader className="bg-white border-b border-slate-100 pb-4 pt-5 px-6">
-                <CardTitle className="text-lg flex items-center gap-2"><User className="h-5 w-5 text-amber-600" /> Customer Details</CardTitle>
-
-              </CardHeader>
-              <CardContent className="p-6 bg-slate-50/30 space-y-5">
+            <section className="road-panel overflow-hidden">
+              <div className={PANEL_HEADER_CLASS}>
+                <h2 className={PANEL_TITLE_CLASS}><User className="h-5 w-5 text-emerald-600" /> Customer Details</h2>
+              </div>
+              <div className="p-4 sm:p-6 space-y-5">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                   <div>
-                    <label className="text-[11px] uppercase font-bold tracking-wider text-slate-500">Full Name <span className="text-red-500">*</span></label>
+                    <label className={LABEL_CLASS}>Full Name <span className="text-red-500">*</span></label>
                     <div className="relative mt-2">
                       <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                       <Input
                         placeholder="e.g. Rahul Sharma"
                         value={custName}
                         onChange={e => { setCustName(e.target.value); setLastEdited('name'); }}
-                        className="pl-11 h-12 rounded-xl border-slate-200 focus-visible:ring-amber-200 text-base"
+                        className="pl-11 h-12 rounded-[10px] text-base"
                         autoFocus
                       />
                     </div>
                     {fieldErrors.name && <p className="text-xs font-medium text-red-600 mt-1.5">{fieldErrors.name}</p>}
                   </div>
                   <div>
-                    <label className="text-[11px] uppercase font-bold tracking-wider text-slate-500">Mobile Number <span className="text-red-500">*</span></label>
+                    <label className={LABEL_CLASS}>Mobile Number <span className="text-red-500">*</span></label>
                     <div className="relative mt-2">
                       <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                       <Input
@@ -560,7 +572,7 @@ function NewServicePageContent() {
                         maxLength={10}
                         value={custMobile}
                         onChange={e => { setCustMobile(e.target.value.replace(/\D/g, '').slice(0, 10)); setLastEdited('mobile'); }}
-                        className="pl-11 h-12 rounded-xl border-slate-200 focus-visible:ring-amber-200 text-base"
+                        className="pl-11 h-12 rounded-[10px] text-base"
                       />
                     </div>
                     {fieldErrors.mobile && <p className="text-xs font-medium text-red-600 mt-1.5">{fieldErrors.mobile}</p>}
@@ -568,58 +580,53 @@ function NewServicePageContent() {
                 </div>
 
                 <div>
-                  <label className="text-[11px] uppercase font-bold tracking-wider text-slate-500">Car Number <span className="text-slate-400 normal-case font-normal">(optional)</span></label>
+                  <label className={LABEL_CLASS}>Car Number <span className="text-slate-400 normal-case font-normal">(optional)</span></label>
                   <div className="relative mt-2">
                     <Car className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                     <Input
                       placeholder="MH14EP4332"
                       value={custCarNumber}
                       onChange={e => { setCustCarNumber(e.target.value.toUpperCase()); setLastEdited('car'); }}
-                      className="pl-11 h-12 rounded-xl border-slate-200 focus-visible:ring-amber-200 text-base uppercase"
+                      className="pl-11 h-12 rounded-[10px] text-base uppercase"
                     />
                   </div>
                 </div>
 
-                {searching && <div className="flex justify-center py-4"><Loader2 className="h-5 w-5 animate-spin text-amber-600" /></div>}
+                {searching && <div className="flex justify-center py-4"><Loader2 className="h-5 w-5 animate-spin text-emerald-600" /></div>}
                 {searchResults.length > 0 && (
-                  <div className="border border-slate-200 rounded-xl divide-y divide-slate-100 max-h-72 overflow-y-auto bg-white shadow-sm overflow-hidden">
+                  <div className="border-2 border-slate-300 rounded-xl divide-y divide-slate-100 max-h-72 overflow-y-auto overflow-x-hidden bg-white">
                     {searchResults.map(c => (
                       <button
                         key={c.c_id}
                         type="button"
-                        className="w-full flex items-start sm:items-center justify-between p-3.5 sm:p-4 hover:bg-amber-50/50 transition-colors text-left group gap-3.5"
+                        className="w-full flex items-start sm:items-center justify-between p-3.5 sm:p-4 hover:bg-amber-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-emerald-600 transition-colors text-left group gap-3.5"
                         onClick={() => selectCustomer(c)}
                       >
                         <div className="flex items-start sm:items-center gap-3.5 min-w-0 flex-1">
-                          <div className="h-10 w-10 shrink-0 rounded-full bg-slate-100 group-hover:bg-amber-100 flex items-center justify-center text-slate-600 group-hover:text-amber-700 font-bold border border-slate-200 transition-colors mt-0.5 sm:mt-0">
+                          <div className="h-10 w-10 shrink-0 rounded-full bg-slate-100 group-hover:bg-amber-400 flex items-center justify-center text-slate-900 font-bold border border-slate-200 transition-colors mt-0.5 sm:mt-0">
                             {c.c_name.charAt(0).toUpperCase()}
                           </div>
                           <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
-                              <p className="font-semibold text-slate-900 group-hover:text-amber-900">{c.c_name}</p>
+                              <p className="font-bold text-slate-900">{c.c_name}</p>
                               <span className="text-xs font-medium text-slate-500 uppercase tracking-widest">{c.c_mobile}</span>
                             </div>
                             {c.vehicle_numbers && c.vehicle_numbers.length > 0 ? (
                               <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
-                                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-400 shrink-0">
-                                  <Car className="h-3 w-3 text-slate-400 group-hover:text-amber-600 transition-colors" />
-                                </span>
+                                <Car className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden />
                                 {c.vehicle_numbers.map((vNum) => (
-                                  <span
-                                    key={vNum}
-                                    className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-slate-100 text-slate-700 border border-slate-200 group-hover:bg-amber-100/70 group-hover:border-amber-200 group-hover:text-amber-900 transition-colors tracking-wide"
-                                  >
+                                  <span key={vNum} className={PLATE_CLASS}>
                                     {vNum}
                                   </span>
                                 ))}
                               </div>
                             ) : (
-                              <p className="text-[11px] text-slate-400 mt-1 italic">No vehicles registered</p>
+                              <p className="text-xs text-slate-500 mt-1 italic">No vehicles registered</p>
                             )}
                           </div>
                         </div>
                         <div className="text-right shrink-0 self-start sm:self-center">
-                          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-slate-100 text-slate-600 rounded-md text-[10px] font-bold uppercase tracking-wider group-hover:bg-white border border-transparent group-hover:border-amber-200 transition-colors">
+                          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-slate-100 text-slate-600 rounded-md text-[11px] font-bold uppercase tracking-wider group-hover:bg-white transition-colors">
                             {c.service_count} services
                           </span>
                         </div>
@@ -630,25 +637,25 @@ function NewServicePageContent() {
 
                 <Button
                   type="button"
-                  className="w-full bg-gradient-to-r from-amber-400 to-amber-600 hover:from-amber-500 hover:to-amber-700 text-black rounded-xl h-11 font-bold shadow-md"
+                  className="w-full h-11 rounded-[10px] text-base"
                   disabled={creatingCustomer}
                   onClick={handleCreateAndNext}
                 >
                   {creatingCustomer ? <><Loader2 className="h-5 w-5 animate-spin mr-2" /> Saving...</> : 'Next'}
                 </Button>
-              </CardContent>
-            </Card>
+              </div>
+            </section>
           )}
 
           {/* Category — stays on screen with choice highlighted */}
           {selectedCustomer && (
-            <div ref={categoryRef} className="stack-in scroll-mt-4">
-              <Card className="rounded-2xl shadow-sm border-slate-200 overflow-hidden">
-                <CardHeader className="bg-white border-b border-slate-100 pb-4 pt-5 px-6">
-                  <CardTitle className="text-lg">Service Category</CardTitle>
-                  <CardDescription>What type of service does the customer need?</CardDescription>
-                </CardHeader>
-                <CardContent className="p-4 sm:p-6 bg-slate-50/30">
+            <div ref={categoryRef} className="stack-in scroll-mt-20">
+              <section className="road-panel overflow-hidden">
+                <div className={PANEL_HEADER_CLASS}>
+                  <h2 className={PANEL_TITLE_CLASS}>Service Category</h2>
+                  <p className="text-sm text-slate-500">What type of service does the customer need?</p>
+                </div>
+                <div className="p-4 sm:p-5">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {CATEGORIES.map(c => (
                       <button
@@ -657,20 +664,20 @@ function NewServicePageContent() {
                         aria-pressed={category === c.key}
                         disabled={loadingCategory !== null}
                         onClick={() => selectCategory(c.key)}
-                        className={`flex items-center gap-4 p-4 text-left bg-white border-2 rounded-2xl transition-[border-color,background-color,box-shadow,transform] duration-150 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-60 ${category === c.key ? c.selected : 'border-slate-200 hover:border-slate-300 hover:shadow-sm'}`}
+                        className={`flex items-center gap-4 p-4 text-left border-2 rounded-2xl transition-all duration-150 motion-safe:hover:-translate-y-0.5 motion-safe:active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 disabled:pointer-events-none disabled:opacity-60 ${category === c.key ? 'border-slate-900 bg-amber-50' : 'border-slate-200 bg-white hover:border-slate-900 hover:shadow-md'}`}
                       >
-                        <div className={`h-12 w-12 shrink-0 rounded-full border flex items-center justify-center ${c.icon}`}>
+                        <div className={`h-12 w-12 shrink-0 rounded-full flex items-center justify-center ${c.icon}`}>
                           {loadingCategory === c.key ? <Loader2 className="h-6 w-6 animate-spin" /> : <c.Icon className="h-6 w-6" />}
                         </div>
                         <div className="min-w-0">
-                          <p className="font-bold text-slate-900">{c.label}</p>
+                          <p className="font-[family-name:var(--font-road-cond)] text-xl font-extrabold leading-tight text-slate-900">{c.label}</p>
                           <p className="text-sm font-medium text-slate-500">{c.hint}</p>
                         </div>
                       </button>
                     ))}
                   </div>
-                </CardContent>
-              </Card>
+                </div>
+              </section>
             </div>
           )}
 
@@ -699,7 +706,7 @@ function NewServicePageContent() {
 
         {/* Right Column: Sticky Amazon-style Cart (Docked below headers, scrollable items inside) */}
         {isCartActive && selectedCustomer && (
-          <div className="sticky top-[125px] self-start">
+          <div className="sticky top-[86px] self-start">
             <ServicesCart
               cart={cart}
               customer={selectedCustomer}
@@ -712,6 +719,20 @@ function NewServicePageContent() {
           </div>
         )}
       </div>
+      {submittingCart && createPortal(
+        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-900/50 p-4" role="alertdialog" aria-modal="true" aria-label="Saving services">
+          <div className="road-panel flex w-full max-w-xs flex-col items-center gap-3 p-6 text-center">
+            <div aria-hidden="true" className="w-44 overflow-hidden rounded-md">
+              <div className="rail-x h-1.5" />
+              <div className="lane-x road-loader h-8" />
+              <div className="rail-x h-1.5" />
+            </div>
+            <p className="text-base font-bold text-slate-900">Saving services…</p>
+            <p className="text-sm text-slate-500">Please wait and keep this page open.</p>
+          </div>
+        </div>,
+        document.body,
+      )}
     </div>
   );
 }

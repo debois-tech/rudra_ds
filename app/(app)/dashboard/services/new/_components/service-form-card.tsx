@@ -5,12 +5,12 @@ import { format } from 'date-fns';
 import { vehicleApi, normPlate } from '@/lib/api';
 import type { CustomerDashboardView, Vehicle, ServiceType, ServiceOverview, VehicleClass, VehicleTypeLicence, CartItem } from '@/lib/types';
 import { Loader2, Car, FileText, Check, RefreshCw, Plus, Lock, ShoppingBag } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { DateTimePicker } from '@/components/ui/date-time-picker';
 import { toast } from 'sonner';
 import { getErrorMessage, logClientError } from '@/lib/error-message';
+import { isoDay } from '@/lib/utils';
 
 export type Category = 'vehicle' | 'licence';
 
@@ -34,14 +34,16 @@ const VEHICLE_TYPE_LICENCE: VehicleTypeLicence[] = [
   'FLIFT', 'LDRXCV', 'INVCGZ', 'TRANS', 'PSVBUS', 'CNEQP', 'LMV-TR', 'CONDUCTOR'
 ];
 
-const today = () => new Date().toISOString().split('T')[0];
+const today = () => isoDay(new Date());
 
 function parseCost(raw: string): number {
   const parsed = parseFloat(raw.replace(/[^0-9.]/g, ''));
   return isNaN(parsed) ? 0 : Math.round(parsed * 100) / 100;
 }
 
-const LABEL_CLASS = 'text-[11px] uppercase font-bold tracking-wider text-slate-500';
+const LABEL_CLASS = 'text-xs uppercase font-bold tracking-wider text-slate-600';
+const FIELD_LABEL_CLASS = `${LABEL_CLASS} block mb-1`;
+const SELECT_CLASS = 'flex h-9 w-full rounded-[10px] border border-input bg-white px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50';
 
 interface Props {
   customer: CustomerDashboardView;
@@ -253,14 +255,14 @@ export function ServiceFormCard({
   return (
     <div className="space-y-4">
       {/* ── CARD 1: Vehicles Card (or Licence info) ── */}
-      <Card className="rounded-2xl shadow-sm border-slate-200 overflow-hidden">
-        <CardHeader className="bg-white border-b border-slate-100 py-3.5 px-5">
-          <CardTitle className="text-base flex items-center gap-2">
-            {category === 'vehicle' ? <Car className="h-4.5 w-4.5 text-slate-700" /> : <FileText className="h-4.5 w-4.5 text-slate-700" />}
+      <section className="road-panel overflow-hidden">
+        <div className="border-b-2 border-slate-100 px-5 py-3">
+          <h2 className="flex items-center gap-2 text-xl font-extrabold text-slate-900">
+            {category === 'vehicle' ? <Car className="h-5 w-5 text-emerald-600" /> : <FileText className="h-5 w-5 text-emerald-600" />}
             <span>{category === 'vehicle' ? 'Vehicles' : 'Licence Details'}</span>
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="p-4 sm:p-5 bg-slate-50/30 space-y-4">
+          </h2>
+        </div>
+        <div className="p-4 sm:p-5 space-y-4">
           {category === 'vehicle' && (
             <>
               {/* 1. Customer's Registered Vehicles (listed first) */}
@@ -270,7 +272,7 @@ export function ServiceFormCard({
                     Customer&apos;s Registered Vehicles:
                   </span>
                   {localVehicles.length > 0 && !vehicleId && (
-                    <span className="text-[11px] text-slate-400 font-medium">Click a vehicle to select</span>
+                    <span className="text-xs text-slate-500 font-medium">Click a vehicle to select</span>
                   )}
                 </div>
 
@@ -287,42 +289,41 @@ export function ServiceFormCard({
                             pickVehicle(isSelected ? undefined : v);
                             onDirty();
                           }}
-                          className={`group inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all border cursor-pointer ${
-                            isSelected
-                              ? 'bg-slate-200/90 text-slate-900 border-slate-400 shadow-xs ring-1 ring-slate-300'
-                              : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300 hover:bg-slate-100/70'
+                          aria-pressed={!!isSelected}
+                          className={`inline-flex items-center gap-2 rounded-lg border-2 px-3 py-1.5 text-xs font-semibold text-slate-900 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 ${
+                            isSelected ? 'border-slate-900 bg-amber-400' : 'border-slate-300 bg-white hover:border-slate-900'
                           }`}
                         >
-                          <Car className={`h-3.5 w-3.5 ${isSelected ? 'text-slate-800' : 'text-slate-400 group-hover:text-slate-600'}`} />
-                          <span className="font-mono font-bold tracking-tight">{v.v_number}</span>
-                          <span className={isSelected ? 'text-slate-600 font-normal' : 'text-slate-400 font-normal'}>
+                          <Car className={`h-3.5 w-3.5 ${isSelected ? 'text-slate-900' : 'text-slate-400'}`} />
+                          <span className="font-mono text-sm font-bold tracking-tight">{v.v_number}</span>
+                          <span className={isSelected ? 'font-normal' : 'text-slate-500 font-normal'}>
                             ({displayName})
                           </span>
-                          {isSelected && <Check className="h-3.5 w-3.5 ml-0.5 text-slate-800 stroke-[2.5]" />}
+                          {isSelected && <Check className="h-3.5 w-3.5 ml-0.5 stroke-[2.5]" />}
                         </button>
                       );
                     })}
                   </div>
                 ) : (
-                  <p className="text-xs text-slate-400 italic">No registered vehicles on record for this customer.</p>
+                  <p className="text-xs text-slate-500 italic">No registered vehicles on record for this customer.</p>
                 )}
               </div>
 
               {/* 2. Add New Vehicle / Selected Vehicle */}
-              <div className={`p-4 rounded-xl border shadow-xs space-y-3 transition-colors ${
-                vehicleId ? 'bg-slate-100/60 border-slate-300' : 'bg-white border-slate-200'
+              <div className={`p-4 rounded-xl border-2 space-y-3 transition-colors ${
+                vehicleId ? 'bg-emerald-50 border-emerald-200' : 'bg-slate-50 border-slate-200'
               }`}>
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs sm:text-sm font-bold text-slate-900">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-sm font-bold text-slate-900">
                       {vehicleId ? 'Selected Vehicle' : 'Add New Vehicle'}
                     </span>
                     {vehicleId ? (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-200/80 text-slate-800 border border-slate-300">
-                        <Check className="h-3 w-3 text-slate-700 stroke-[2.5]" /> Selected
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-600 text-white">
+                        <Check className="h-3 w-3 stroke-[2.5]" /> Selected
                       </span>
                     ) : (
-                      <span className="text-[11px] text-slate-400">Enter plate, type, and name below</span>
+                      <span className="text-xs text-slate-500">Enter plate, type, and name below</span>
                     )}
                   </div>
                   {vehicleId && (
@@ -334,7 +335,7 @@ export function ServiceFormCard({
                         pickVehicle();
                         onDirty();
                       }}
-                      className="h-7 text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-200/60"
+                      className="h-7 rounded-[10px] text-xs font-bold text-slate-700 hover:text-slate-900"
                     >
                       Change Vehicle
                     </Button>
@@ -361,10 +362,9 @@ export function ServiceFormCard({
                         placeholder={f.placeholder}
                         required={f.required}
                         readOnly={!!vehicleId}
-                        className={`mt-1.5 h-10 rounded-lg ${f.upper ? 'uppercase ' : ''}font-semibold text-xs transition-colors ${
-                          vehicleId
-                            ? 'bg-slate-200/60 border-slate-300 text-slate-800 cursor-not-allowed select-none shadow-none ring-0 focus-visible:ring-0'
-                            : 'bg-white border-slate-200 focus-visible:ring-slate-400'
+                        className={`mt-1.5 h-10 rounded-[10px] ${f.upper ? 'uppercase ' : ''}font-semibold text-sm transition-colors ${
+                          // bg needs ! — the road theme forces inputs white
+                          vehicleId ? 'bg-slate-100! text-slate-700 cursor-not-allowed select-none shadow-none' : ''
                         }`}
                       />
                     </div>
@@ -377,7 +377,7 @@ export function ServiceFormCard({
                       type="button"
                       disabled={addingVehicle || !vehicleNumber.trim()}
                       onClick={handleAddVehicle}
-                      className="h-8 px-3.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-semibold text-xs flex items-center gap-1.5 shadow-2xs transition-all cursor-pointer"
+                      className="h-9 px-4 rounded-[10px] gap-1.5 cursor-pointer"
                     >
                       {addingVehicle ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5 stroke-[2.5]" />}
                       <span>Add Vehicle</span>
@@ -391,28 +391,26 @@ export function ServiceFormCard({
           {category === 'licence' && (
             <p className="text-xs text-slate-500 font-medium">Select a service below to configure licence service details.</p>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </section>
 
       {/* ── CARD 2: Services Card (Fitting on screen without extra scrolling, 2-column grid, tap to expand) ── */}
       {vehicleChosen && (
-        <Card className="rounded-2xl shadow-sm border-slate-200 overflow-hidden">
-          <CardHeader className="bg-white border-b border-slate-100 py-3.5 px-5">
-            <div className="flex items-center justify-between">
-              <div>
-                <CardTitle className="text-base flex items-center gap-2">
-                  <FileText className="h-4.5 w-4.5 text-slate-700" />
-                  <span>Services</span>
-                </CardTitle>
-                <p className="text-[11px] text-slate-400 mt-0.5">Tap any service to view or configure details</p>
-              </div>
-              <span className="text-xs font-semibold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-md border border-slate-200">
-                {serviceTypes.length} {serviceTypes.length === 1 ? 'service' : 'services'}
-              </span>
+        <section className="road-panel overflow-hidden">
+          <div className="flex items-center justify-between gap-3 border-b-2 border-slate-100 px-5 py-3">
+            <div>
+              <h2 className="flex items-center gap-2 text-xl font-extrabold text-slate-900">
+                <FileText className="h-5 w-5 text-emerald-600" />
+                <span>Services</span>
+              </h2>
+              <p className="text-xs text-slate-500">Tap any service to view or configure details</p>
             </div>
-          </CardHeader>
+            <span className="shrink-0 text-xs font-bold text-slate-700 bg-slate-100 px-2.5 py-0.5 rounded-md border border-slate-200">
+              {serviceTypes.length} {serviceTypes.length === 1 ? 'service' : 'services'}
+            </span>
+          </div>
 
-          <CardContent className="p-4 bg-slate-50/30 space-y-3.5">
+          <div className="p-4 space-y-3.5">
             {/* 2-Column Grid of Services */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
               {serviceTypes.map(st => {
@@ -437,35 +435,33 @@ export function ServiceFormCard({
                   <div
                     key={st.st_id}
                     onClick={() => handleToggleExpand(st, exists, existingRecord, cartItem)}
-                    className={`rounded-xl border bg-white overflow-hidden shadow-2xs transition-all duration-150 cursor-pointer ${
-                      isExpanded ? 'col-span-1 md:col-span-2 ring-1 ring-slate-300 border-slate-300' : ''
-                    } ${
-                      inCart
-                        ? 'border-slate-300 bg-slate-50/50'
-                        : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50/40'
+                    className={`rounded-xl border-2 overflow-hidden transition-all duration-150 cursor-pointer ${
+                      isExpanded
+                        ? 'md:col-span-2 border-slate-900 bg-white'
+                        : `motion-safe:hover:-translate-y-0.5 hover:shadow-md ${inCart ? 'border-emerald-600 bg-emerald-50' : 'border-slate-200 bg-white hover:border-slate-900'}`
                     }`}
                   >
                     {/* Main Service Row (Tapping anywhere expands or collapses) */}
                     <div className="flex items-center justify-between p-3 gap-2.5">
                       {/* Left: Icon & Name */}
                       <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                        <div className="h-8 w-8 rounded-lg flex items-center justify-center shrink-0 bg-slate-100 text-slate-700">
+                        <div className="h-8 w-8 rounded-lg flex items-center justify-center shrink-0 bg-slate-100 text-slate-900">
                           {category === 'vehicle' ? <Car className="h-4 w-4" /> : <FileText className="h-4 w-4" />}
                         </div>
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-1.5 flex-wrap">
-                            <h4 className="font-bold text-slate-900 text-xs sm:text-sm tracking-tight truncate">
+                            <h3 className="font-bold text-slate-900 text-base truncate">
                               {st.name}
-                            </h4>
+                            </h3>
                             {inCart && (
-                              <span className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded text-[10px] font-bold bg-slate-100 text-slate-800 border border-slate-300">
+                              <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-600 text-white">
                                 <Check className="h-2.5 w-2.5 stroke-[2.5]" /> In Cart
                               </span>
                             )}
                           </div>
                           {/* Previous Record Details */}
                           {exists && existingRecord ? (
-                            <p className="text-[11px] text-slate-500 font-medium truncate mt-0.5">
+                            <p className="text-xs text-slate-500 font-medium mt-0.5">
                               Exp: {existingRecord.expiry_date ? format(new Date(existingRecord.expiry_date), 'dd MMM yy') : 'None'} · ₹{existingRecord.total_cost}
                               {existingRecord.expiry_date && existingRecord.expiry_date < today() ? (
                                 <span className="text-red-600 font-bold ml-1">· Overdue</span>
@@ -474,7 +470,7 @@ export function ServiceFormCard({
                               )}
                             </p>
                           ) : (
-                            <p className="text-[11px] text-slate-400 italic mt-0.5">No previous record</p>
+                            <p className="text-xs text-slate-500 italic mt-0.5">No previous record</p>
                           )}
                         </div>
                       </div>
@@ -484,12 +480,12 @@ export function ServiceFormCard({
                         {isExpanded ? (
                           // While the card is open the action button becomes a status label, not a control.
                           (cartItem ? cartItem.isRenewal : exists) ? (
-                            <span role="status" className="inline-flex h-8 select-none items-center gap-1.5 rounded-md border border-amber-200 bg-amber-50 px-3 text-xs font-bold text-amber-700">
+                            <span role="status" className="inline-flex h-8 select-none items-center gap-1.5 rounded-[10px] border-2 border-amber-300 bg-amber-50 px-3 text-xs font-bold text-amber-700">
                               <RefreshCw className="h-3 w-3" aria-hidden />
                               Renewing
                             </span>
                           ) : (
-                            <span role="status" className="inline-flex h-8 select-none items-center gap-1.5 rounded-md border border-slate-200 bg-slate-100 px-3 text-xs font-bold text-slate-700">
+                            <span role="status" className="inline-flex h-8 select-none items-center gap-1.5 rounded-[10px] border-2 border-slate-200 bg-slate-100 px-3 text-xs font-bold text-slate-700">
                               <Plus className="h-3 w-3" aria-hidden />
                               New service
                             </span>
@@ -498,7 +494,7 @@ export function ServiceFormCard({
                           <button
                             type="button"
                             onClick={() => handleToggleExpand(st, exists, existingRecord, cartItem)}
-                            className="h-8 px-3 rounded-lg border border-slate-300 bg-slate-100 text-slate-800 hover:bg-slate-200 text-xs font-bold shadow-2xs transition-colors cursor-pointer"
+                            className="h-8 px-3 rounded-[10px] border-2 border-emerald-600 bg-white text-emerald-700 hover:bg-emerald-100 text-xs font-bold transition-colors cursor-pointer"
                           >
                             In Cart
                           </button>
@@ -506,7 +502,7 @@ export function ServiceFormCard({
                           <button
                             type="button"
                             onClick={() => handleToggleExpand(st, true, existingRecord)}
-                            className="h-8 px-3 rounded-lg border border-slate-300 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold shadow-2xs flex items-center gap-1 transition-colors cursor-pointer"
+                            className="h-8 px-3 rounded-[10px] border-2 border-slate-900 bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs font-bold flex items-center gap-1 transition-colors cursor-pointer"
                           >
                             <RefreshCw className="h-3 w-3" />
                             <span>Renew</span>
@@ -515,7 +511,7 @@ export function ServiceFormCard({
                           <button
                             type="button"
                             onClick={() => handleToggleExpand(st, false)}
-                            className="h-8 px-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold shadow-2xs flex items-center gap-1 transition-colors cursor-pointer"
+                            className="h-8 px-3 rounded-[10px] border-2 border-slate-900 bg-white hover:bg-slate-100 text-slate-900 text-xs font-bold flex items-center gap-1 transition-colors cursor-pointer"
                           >
                             <Plus className="h-3 w-3" />
                             <span>New</span>
@@ -528,44 +524,44 @@ export function ServiceFormCard({
                     {isExpanded && (
                       <div
                         onClick={e => e.stopPropagation()}
-                        className="border-t border-slate-200 bg-slate-50/70 p-3 space-y-2.5 cursor-default"
+                        className="border-t-2 border-slate-200 bg-slate-50 p-3 space-y-2.5 cursor-default"
                       >
                         {/* Licence specific fields */}
                         {category === 'licence' && (
                           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                             <div>
-                              <label className="text-[10px] uppercase font-bold tracking-wider text-slate-500 block mb-1">
+                              <label className={FIELD_LABEL_CLASS}>
                                 Vehicle Class <span className="text-red-500">*</span>
                               </label>
                               <select
                                 value={formVehicleClass}
                                 onChange={e => setFormVehicleClass(e.target.value as VehicleClass)}
-                                className="flex h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-xs outline-none"
+                                className={SELECT_CLASS}
                               >
                                 {VEHICLE_CLASSES.map(c => <option key={c} value={c}>{c}</option>)}
                               </select>
                             </div>
                             <div>
-                              <label className="text-[10px] uppercase font-bold tracking-wider text-slate-500 block mb-1">
+                              <label className={FIELD_LABEL_CLASS}>
                                 Licence Type <span className="text-red-500">*</span>
                               </label>
                               <select
                                 value={formLicenceType}
                                 onChange={e => setFormLicenceType(e.target.value as VehicleTypeLicence)}
-                                className="flex h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-xs outline-none"
+                                className={SELECT_CLASS}
                               >
                                 {VEHICLE_TYPE_LICENCE.map(t => <option key={t} value={t}>{t}</option>)}
                               </select>
                             </div>
                             <div>
-                              <label className="text-[10px] uppercase font-bold tracking-wider text-slate-500 block mb-1">
+                              <label className={FIELD_LABEL_CLASS}>
                                 MDL / App No.
                               </label>
                               <Input
                                 value={formMdlNumber}
                                 onChange={e => setFormMdlNumber(e.target.value)}
                                 placeholder="e.g. DL-123456"
-                                className="h-9 text-xs bg-white"
+                                className="h-9 rounded-[10px] text-sm"
                               />
                             </div>
                           </div>
@@ -574,7 +570,7 @@ export function ServiceFormCard({
                         {/* Dates and Cost */}
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                           <div>
-                            <label className="text-[10px] uppercase font-bold tracking-wider text-slate-500 block mb-1">
+                            <label className={FIELD_LABEL_CLASS}>
                               Issue Date <span className="text-red-500">*</span>
                             </label>
                             <DateTimePicker
@@ -586,12 +582,12 @@ export function ServiceFormCard({
                                   setFormExpiryDate('');
                                 }
                               }}
-                              className="h-9 text-xs bg-white"
+                              className="h-9 text-xs"
                             />
                           </div>
 
                           <div>
-                            <label className="text-[10px] uppercase font-bold tracking-wider text-slate-500 block mb-1">
+                            <label className={FIELD_LABEL_CLASS}>
                               Expiry Date <span className="text-red-500">*</span>
                             </label>
                             <DateTimePicker
@@ -600,12 +596,12 @@ export function ServiceFormCard({
                               minDate={formIssueDate}
                               required
                               invalid={!formExpiryDate}
-                              className="h-9 text-xs bg-white"
+                              className="h-9 text-xs"
                             />
                           </div>
 
                           <div>
-                            <label className="text-[10px] uppercase font-bold tracking-wider text-slate-500 block mb-1">
+                            <label className={FIELD_LABEL_CLASS}>
                               Cost (₹) <span className="text-red-500">*</span>
                             </label>
                             <Input
@@ -614,21 +610,21 @@ export function ServiceFormCard({
                               value={formCost}
                               onChange={e => setFormCost(e.target.value)}
                               placeholder="e.g. 500"
-                              className="h-9 text-xs font-bold bg-white focus-visible:ring-slate-400"
+                              className="h-9 rounded-[10px] text-sm font-bold"
                             />
                           </div>
                         </div>
 
                         {/* Notes */}
                         <div>
-                          <label className="text-[10px] uppercase font-bold tracking-wider text-slate-500 block mb-1">
-                            Notes <span className="text-slate-400 font-normal">(optional)</span>
+                          <label className={FIELD_LABEL_CLASS}>
+                            Notes <span className="text-slate-500 normal-case font-normal">(optional)</span>
                           </label>
                           <Input
                             value={formNotes}
                             onChange={e => setFormNotes(e.target.value)}
                             placeholder="Add notes or comments..."
-                            className="h-8 text-xs bg-white focus-visible:ring-slate-400"
+                            className="h-9 rounded-[10px] text-sm"
                           />
                         </div>
 
@@ -639,7 +635,7 @@ export function ServiceFormCard({
                             variant="outline"
                             size="sm"
                             onClick={() => setExpandedServiceId(null)}
-                            className="h-8 rounded-lg border-slate-300 bg-white px-3.5 text-xs font-bold text-black shadow-2xs hover:bg-slate-100 hover:text-black"
+                            className="h-9 rounded-[10px] border-2 border-slate-300 bg-white px-4 font-bold hover:border-slate-900"
                           >
                             Cancel
                           </Button>
@@ -647,9 +643,9 @@ export function ServiceFormCard({
                             type="button"
                             size="sm"
                             onClick={() => handleAddToCart(st, exists, existingRecord)}
-                            className="h-8 px-3.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-900 border border-slate-300 font-bold text-xs flex items-center gap-1.5 shadow-2xs cursor-pointer transition-colors"
+                            className="h-9 px-4 rounded-[10px] gap-1.5 cursor-pointer"
                           >
-                            <ShoppingBag className="h-3.5 w-3.5 text-slate-700" />
+                            <ShoppingBag className="h-4 w-4" />
                             <span>{inCart ? 'Update in Cart' : 'Add to Cart'}</span>
                           </Button>
                         </div>
@@ -666,7 +662,7 @@ export function ServiceFormCard({
                 type="button"
                 variant="outline"
                 size="sm"
-                className="h-8 px-3.5 rounded-lg font-semibold bg-white border-slate-200 hover:bg-slate-50 text-xs"
+                className="h-8 px-3.5 rounded-[10px] border-2 border-slate-300 bg-white font-bold hover:border-slate-900 text-xs"
                 onClick={onChangeCategory}
               >
                 Change category
@@ -675,14 +671,14 @@ export function ServiceFormCard({
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="h-8 px-3.5 rounded-lg font-semibold text-slate-500 hover:text-slate-700 text-xs"
+                className="h-8 px-3.5 rounded-[10px] font-semibold text-slate-500 hover:text-slate-900 text-xs"
                 onClick={onBack}
               >
                 Back
               </Button>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </section>
       )}
     </div>
   );

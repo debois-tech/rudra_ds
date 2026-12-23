@@ -4,7 +4,12 @@
 import type { ServiceOverview } from './types';
 import { format } from 'date-fns';
 
-export function generateInvoice(service: ServiceOverview, organizationName = 'Driving School') {
+const escapeHtml = (v: string) => v.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+
+export function generateInvoice(raw: ServiceOverview, rawOrganizationName = 'Driving School') {
+  // The invoice is built as an HTML string, so every text value is escaped up front.
+  const service = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, typeof v === 'string' ? escapeHtml(v) : v])) as unknown as ServiceOverview;
+  const organizationName = escapeHtml(rawOrganizationName);
   const invoiceWindow = window.open('', '_blank');
   if (!invoiceWindow) {
     throw new Error('Please allow popups to download invoices');

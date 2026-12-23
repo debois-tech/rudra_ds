@@ -663,7 +663,7 @@ export const dashboardApi = {
         const dayStr = (shift: number) => {
             const d = new Date();
             d.setDate(today.getDate() + shift);
-            return d.toISOString().split('T')[0];
+            return isoDay(d);
         };
 
         let query = supabase
@@ -724,10 +724,10 @@ export interface RenewableService {
 
 // A renewal starts today and lasts as long as the service it replaces.
 export function renewalDates(s: { issue_date: string; expiry_date: string | null }): { issueDate: string; expiryDate: string } {
-    const issueDate = new Date().toISOString().split('T')[0];
+    const issueDate = isoDay(new Date());
     if (!s.expiry_date) return { issueDate, expiryDate: '' };
     const durationMs = Math.max(new Date(s.expiry_date).getTime() - new Date(s.issue_date).getTime(), 0);
-    return { issueDate, expiryDate: new Date(Date.now() + durationMs).toISOString().split('T')[0] };
+    return { issueDate, expiryDate: isoDay(new Date(Date.now() + durationMs)) };
 }
 
 export function buildRenewUrl(s: RenewableService): string {
@@ -754,3 +754,34 @@ export function buildRenewUrl(s: RenewableService): string {
     }
     return `/dashboard/services/new?${params.toString()}`;
 }
+
+export const reminderApi = {
+    // WhatsApp reminder totals for the signed-in school, via a database function that is
+    // not created yet (see atrifacts_and_guides/settings-messages-count.sql). Until it exists
+    // this throws, and the Messages page says "not available yet" instead of showing 0.
+    async getStats(): Promise<{ people: number; messages: number }> {
+        const { data, error } = await getClient().rpc('get_message_stats');
+        if (error) throw error;
+        if (!data || typeof data.people !== 'number' || typeof data.messages !== 'number') throw new Error('Unexpected message stats');
+        return { people: data.people, messages: data.messages };
+    },
+};
+
+export const analyticsApi = {
+    // Issue dates of every service from `since` (YYYY-MM-DD) on, or all of them when omitted.
+    // Same rows the dashboard "Services" total counts. Read in pages of 1000 (the API limit).
+    async serviceDates(since?: string): Promise<string[]> {
+        const supabase = getClient();
+        const orgId = await getOrgId();
+        const PAGE = 1000;
+        const out: string[] = [];
+        for (let from = 0; ; from += PAGE) {
+            let q = supabase.from('service_records').select('issue_date').eq('org_id', orgId).not('issue_date', 'is', null);
+            if (since) q = q.gte('issue_date', since);
+            const { data, error } = await q.order('issue_date').order('s_id').range(from, from + PAGE - 1);
+            if (error) throw error;
+            for (const r of data || []) out.push(r.issue_date as string);
+            if (!data || data.length < PAGE) return out;
+        }
+    },
+};
