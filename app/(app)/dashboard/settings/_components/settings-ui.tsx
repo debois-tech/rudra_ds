@@ -43,27 +43,34 @@ export function SettingsNav() {
 }
 
 export function SettingsTitle({ children }: { children: React.ReactNode }) {
-    return <h2 className="mb-1 text-2xl font-extrabold text-slate-900">{children}</h2>
+    return <h2 className="mb-3 text-2xl font-extrabold text-slate-900">{children}</h2>
 }
 
-// One line: label on the left, value on the right.
-export function SettingRow({ label, children }: { label: string; children: React.ReactNode }) {
+// A labelled value in a small tile. `wide` spans the whole row (long values such as an address).
+export function SettingRow({ label, wide, children }: { label: string; wide?: boolean; children: React.ReactNode }) {
     return (
-        <div className="grid grid-cols-[8.5rem_minmax(0,1fr)] items-baseline gap-4 border-b border-slate-100 py-2.5 last:border-b-0 sm:grid-cols-[11rem_minmax(0,1fr)]">
-            <span className="text-sm font-medium text-slate-600">{label}</span>
-            <span className="min-w-0 break-words text-sm font-semibold text-slate-900">{children}</span>
+        <div className={`rounded-xl border-2 border-slate-100 bg-slate-50 px-4 py-3 ${wide ? 'sm:col-span-2 lg:col-span-3' : ''}`}>
+            <div className="text-xs font-bold uppercase tracking-wide text-slate-500">{label}</div>
+            <div className="mt-1 min-w-0 break-words text-base font-semibold text-slate-900">{children}</div>
         </div>
+    )
+}
+
+// A titled block of tiles; fills the card width instead of leaving the right side empty.
+export function SettingGroup({ title, children }: { title?: string; children: React.ReactNode }) {
+    return (
+        <section className="mt-4 first:mt-0">
+            {title && <h3 className="mb-2 text-sm font-bold uppercase tracking-wide text-slate-500">{title}</h3>}
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{children}</div>
+        </section>
     )
 }
 
 export function SettingsSkeleton({ rows = 4 }: { rows?: number }) {
     return (
-        <div aria-hidden="true" className="animate-pulse">
+        <div aria-hidden="true" className="grid animate-pulse gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: rows }, (_, i) => (
-                <div key={i} className="flex items-center gap-8 border-b border-slate-100 py-3 last:border-b-0">
-                    <div className="h-3.5 w-28 rounded bg-slate-200" />
-                    <div className="h-3.5 w-40 rounded bg-slate-200" />
-                </div>
+                <div key={i} className="h-[4.25rem] rounded-xl bg-slate-100" />
             ))}
         </div>
     )

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { reminderApi } from '@/lib/api'
-import { SettingRow, SettingsSkeleton, SettingsTitle } from '../_components/settings-ui'
+import { SettingGroup, SettingRow, SettingsSkeleton, SettingsTitle } from '../_components/settings-ui'
 
 // How many people the WhatsApp expiry reminders have reached so far.
 export default function MessagesSettings() {
@@ -18,10 +18,10 @@ export default function MessagesSettings() {
       {stats === 'loading' ? <SettingsSkeleton rows={2} /> : stats === 'unavailable' ? (
         <p className="py-10 text-center text-sm font-medium text-slate-500">Message totals are not available yet.</p>
       ) : (
-        <>
+        <SettingGroup>
           <SettingRow label="People messaged on WhatsApp">{stats.people.toLocaleString('en-IN')}</SettingRow>
           <SettingRow label="Messages sent">{stats.messages.toLocaleString('en-IN')}</SettingRow>
-        </>
+        </SettingGroup>
       )}
     </>
   )
