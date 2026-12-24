@@ -755,33 +755,61 @@ export function buildRenewUrl(s: RenewableService): string {
     return `/dashboard/services/new?${params.toString()}`;
 }
 
+export type MonthlyMessages = { month: string; messages: number; people: number }; // month: YYYY-MM
+
 export const reminderApi = {
-    // WhatsApp reminder totals for the signed-in school, via a database function that is
-    // not created yet (see atrifacts_and_guides/settings-messages-count.sql). Until it exists
-    // this throws, and the Messages page says "not available yet" instead of showing 0.
-    async getStats(): Promise<{ people: number; messages: number }> {
+    // WhatsApp reminder totals for the signed-in school, from a database function that has to be
+    // applied by hand (supabase/get_message_stats.sql). Until it exists this throws, and the
+    // Messages page says "not available yet" instead of showing 0.
+    async getStats(): Promise<{ people: number; messages: number; monthly: MonthlyMessages[] }> {
         const { data, error } = await getClient().rpc('get_message_stats');
         if (error) throw error;
         if (!data || typeof data.people !== 'number' || typeof data.messages !== 'number') throw new Error('Unexpected message stats');
-        return { people: data.people, messages: data.messages };
+        return { people: data.people, messages: data.messages, monthly: Array.isArray(data.monthly) ? data.monthly : [] };
     },
 };
 
+// Read every row in pages of 1000 (the API limit).
+async function allRows<T>(page: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>): Promise<T[]> {
+    const PAGE = 1000;
+    const out: T[] = [];
+    for (let from = 0; ; from += PAGE) {
+        const { data, error } = await page(from, from + PAGE - 1);
+        if (error) throw error;
+        out.push(...(data || []));
+        if (!data || data.length < PAGE) return out;
+    }
+}
+
 export const analyticsApi = {
-    // Issue dates of every service from `since` (YYYY-MM-DD) on, or all of them when omitted.
-    // Same rows the dashboard "Services" total counts. Read in pages of 1000 (the API limit).
-    async serviceDates(since?: string): Promise<string[]> {
+    // Every service from `since` (YYYY-MM-DD) on, or all of them when omitted: its issue date and
+    // service name. Same rows the dashboard "Services" total counts.
+    async services(since?: string): Promise<{ date: string; name: string }[]> {
         const supabase = getClient();
         const orgId = await getOrgId();
-        const PAGE = 1000;
-        const out: string[] = [];
-        for (let from = 0; ; from += PAGE) {
-            let q = supabase.from('service_records').select('issue_date').eq('org_id', orgId).not('issue_date', 'is', null);
-            if (since) q = q.gte('issue_date', since);
-            const { data, error } = await q.order('issue_date').order('s_id').range(from, from + PAGE - 1);
-            if (error) throw error;
-            for (const r of data || []) out.push(r.issue_date as string);
-            if (!data || data.length < PAGE) return out;
-        }
+        // service_records is a UNION view, so names are looked up here rather than embedded.
+        const [types, rows] = await Promise.all([
+            supabase.from('service_types').select('st_id,name'),
+            allRows<{ issue_date: string; service_type_id: number }>((from, to) => {
+                let q = supabase.from('service_records').select('issue_date,service_type_id').eq('org_id', orgId).not('issue_date', 'is', null);
+                if (since) q = q.gte('issue_date', since);
+                return q.order('issue_date').order('s_id').range(from, to);
+            }),
+        ]);
+        if (types.error) throw types.error;
+        const names = new Map(((types.data || []) as { st_id: number; name: string }[]).map(t => [t.st_id, t.name]));
+        return rows.map(r => ({ date: r.issue_date, name: names.get(r.service_type_id) || 'Other' }));
+    },
+
+    // Local day each customer was added, from `since` (YYYY-MM-DD) on, or all of them.
+    async customerDates(since?: string): Promise<string[]> {
+        const supabase = getClient();
+        const orgId = await getOrgId();
+        const rows = await allRows<{ created_at: string }>((from, to) => {
+            let q = supabase.from('customers').select('created_at').eq('org_id', orgId);
+            if (since) q = q.gte('created_at', new Date(since + 'T00:00:00').toISOString());
+            return q.order('created_at').order('c_id').range(from, to);
+        });
+        return rows.map(r => isoDay(new Date(r.created_at)));
     },
 };

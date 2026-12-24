@@ -1225,3 +1225,42 @@ returns uuid language sql stable security definer set search_path = '' as $$
 $$;
 
 commit;
+
+-- ============================================
+-- MESSAGE STATS (Settings > Messages). Same as supabase/get_message_stats.sql.
+-- ============================================
+create or replace function public.get_message_stats()
+returns json
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_org uuid := public.get_user_org_id();  -- null (no school / deactivated) matches no rows
+  v_this_month timestamp := date_trunc('month', now() at time zone 'Asia/Kolkata');
+begin
+  return (
+    with sent as (
+      select to_phone, date_trunc('month', created_at at time zone 'Asia/Kolkata') as month
+      from reminders.send_log
+      where org_id = v_org
+        and message_type in ('vehicle', 'licence')   -- customer reminders, not the owner report
+        and status in ('sent', 'delivered', 'read')
+    ),
+    monthly as (   -- the last 12 months, oldest first, quiet months as 0
+      select m.month, count(s.to_phone) as messages, count(distinct s.to_phone) as people
+      from generate_series(v_this_month - interval '11 months', v_this_month, interval '1 month') as m(month)
+      left join sent s on s.month = m.month
+      group by m.month
+    )
+    select json_build_object(
+      'people',   (select count(distinct to_phone) from sent),
+      'messages', (select count(*) from sent),
+      'monthly',  (select json_agg(json_build_object('month', to_char(month, 'YYYY-MM'), 'messages', messages, 'people', people) order by month) from monthly)
+    )
+  );
+end;
+$$;
+revoke all on function public.get_message_stats() from public, anon;
+grant execute on function public.get_message_stats() to authenticated;
