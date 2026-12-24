@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetClose } from '@/components/ui/sheet'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { drivingLogApi } from '@/lib/ds-api'
 import type { DsDrivingLogView } from '@/lib/types'

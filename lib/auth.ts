@@ -1,32 +1,11 @@
 import { createSupabaseBrowser } from './supabase'
-import type { User } from '@supabase/supabase-js'
 import type { Profile } from './types'
 
 export type { Profile }
 
 // ============================================
-// TYPES
-// ============================================
-export interface AuthUser {
-    user: User
-    profile: Profile
-}
-
-// ============================================
 // AUTH HELPERS
 // ============================================
-
-/**
- * Get currently authenticated user from the local session.
- * Uses getSession() (cookie-only, ZERO network calls) instead of getUser() (HTTP round-trip).
- * Note: getSession() trusts the local token without server verification — appropriate
- * for client-side guards. Server routes use their own getUser() via admin-auth-guard.
- */
-export async function getCurrentUser(): Promise<User | null> {
-    const supabase = createSupabaseBrowser()
-    const { data: { session } } = await supabase.auth.getSession()
-    return session?.user ?? null
-}
 
 // In-memory profile cache keyed by user ID — avoids re-fetching on every API call
 let _cachedProfile: Profile | null = null
@@ -75,17 +54,6 @@ export async function getCurrentProfile(): Promise<Profile | null> {
     _cachedProfile = data as Profile
     _cachedUserId = session.user.id
     return _cachedProfile
-}
-
-/** Get full auth context (user + profile) */
-export async function getAuthUser(): Promise<AuthUser | null> {
-    const supabase = createSupabaseBrowser()
-    const { data: { session } } = await supabase.auth.getSession()
-    if (!session?.user) return null
-
-    const profile = await getCurrentProfile()
-    if (!profile) return null
-    return { user: session.user, profile }
 }
 
 /** Sign in with email and password */

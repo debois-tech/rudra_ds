@@ -33,7 +33,7 @@ export async function GET(
                 serviceCount: serviceCount.count || 0,
             },
         })
-    } catch (error) {
+    } catch {
         return NextResponse.json({ error: 'Organization not found' }, { status: 404 })
     }
 }

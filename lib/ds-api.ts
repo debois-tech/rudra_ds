@@ -1,5 +1,5 @@
 import { createSupabaseBrowser } from './supabase';
-import { getCurrentProfile, getOrgId } from './auth';
+import { getOrgId } from './auth';
 import type {
     DsInstructor,
     DsInstructorFormData,

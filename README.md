@@ -47,7 +47,7 @@ This project relies heavily on **Supabase Row Level Security (RLS)** to enforce 
 ```bash
 git clone <your-repo-url>
 cd rudra_ds
-npm install
+pnpm install
 ```
 
 ### 3. Environment Variables
@@ -56,9 +56,6 @@ Create a `.env.local` file in the root directory and add your Supabase keys:
 NEXT_PUBLIC_SUPABASE_URL=your_project_url
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your_anon_public_key
 SUPABASE_SERVICE_ROLE_KEY=your_service_role_secret_key
-# Optional: Meta WhatsApp keys for notifications
-META_WHATSAPP_PHONE_ID=your_meta_phone_id
-META_WHATSAPP_TOKEN=your_meta_token
 ```
 *(Find these keys in your Supabase Dashboard → Project Settings → API)*
 
@@ -80,7 +77,7 @@ WHERE email = 'your-email@example.com';
 
 ### 6. Run the Application
 ```bash
-npm run dev
+pnpm dev
 ```
 Open `http://localhost:3000` in your browser. Upon logging in with your Super Admin credentials, you will be routed directly to the `/admin` portal.
 
@@ -91,23 +88,18 @@ Open `http://localhost:3000` in your browser. Upon logging in with your Super Ad
 ```text
 rudra_ds/
 ├── app/
-│   ├── (auth)/             # Login pages and auth callbacks
-│   ├── admin/              # Super Admin dashboard (Platform Management)
-│   ├── api/                # Server-side API routes (Admin ops via Service Role)
-│   ├── dashboard/          # Driving School dashboard (Tenant operations)
-│   └── page.tsx            # Root routing logic
-├── components/             # Reusable UI elements (shadcn/ui, layout components)
-├── lib/
-│   ├── admin-api.ts        # Client wrapper for making calls to /api/admin
-│   ├── api.ts              # RLS-protected database calls for tenants
-│   ├── auth.ts             # Auth utility helpers
-│   ├── supabase.ts         # Supabase client initializers
-│   └── types.ts            # TypeScript interfaces
-├── supabase/               # SQL schema definitions, migrations, and RLS policies
-└── middleware.ts           # Route protection and role-based redirects
+│   ├── (app)/dashboard/    # Tenant workspace
+│   ├── (auth)/             # Login
+│   ├── admin/              # Super Admin workspace
+│   ├── api/                # Admin API routes (service role)
+│   └── auth/callback/      # Auth code exchange
+├── components/             # UI components
+├── lib/                    # Supabase clients, data access, types
+├── supabase/               # schema.sql, seed.sql
+└── proxy.ts                # Cookie gate for protected routes
 ```
 
 ## 🔐 Security Notes
 - **Client Components** (`use client`) only use the Supabase **Browser Client** combined with the Anon Key. Data access is strictly restricted by RLS on the database tier.
 - **Server Components & API Routes** use the Supabase **Admin Client** (Service Role Key) completely securely, bypassing RLS to perform administrative tasks like creating organizations and provisioning users.
-- **Middleware** actively blocks standard users from the `/admin` workspace and blocks Super Admins from the `/dashboard` workspace.
+- **Public signup must stay disabled** in Supabase Auth; accounts are created by the Super Admin.

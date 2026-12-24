@@ -16,7 +16,6 @@ const condensed = Barlow_Semi_Condensed({ subsets: ['latin'], weight: ['600', '7
 const fontVars = `:root{--font-road:${barlow.style.fontFamily};--font-road-cond:${condensed.style.fontFamily}}`
 
 export const DashboardOrgContext = createContext('')
-export const OrgIdContext = createContext<string | null>(null)
 
 interface AppProfile {
     id: string
@@ -249,13 +248,11 @@ export function AppShell({ profile, orgName, children }: AppShellProps) {
 
             {/* ── Main Content ── */}
             <DashboardOrgContext.Provider value={orgName}>
-            <OrgIdContext.Provider value={profile.org_id}>
                 <main className="flex-1 w-full">
                     <div className="max-w-[1440px] mx-auto px-4 md:px-8 py-6 md:py-8">
                         {children}
                     </div>
                 </main>
-            </OrgIdContext.Provider>
             </DashboardOrgContext.Provider>
 
             <Toaster />

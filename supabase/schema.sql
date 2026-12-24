@@ -10,7 +10,7 @@
 --
 -- NOTE: as of 2026-08-23, `demo_requests` and the two RPC functions at
 -- the bottom (get_dashboard_stats, get_ds_dashboard_stats) exist in this
--- file but were NOT yet applied to the live production DB — see fixes.md.
+-- file but were NOT yet applied to the live production DB.
 -- Everything else here matches production exactly.
 -- ============================================
 
@@ -240,7 +240,7 @@ FROM public.vehicle_services;
 -- ============================================
 -- 7. DEMO REQUESTS
 -- Public landing-page "Book a Demo" form submissions.
--- NOT YET APPLIED TO PRODUCTION as of 2026-08-23 — see fixes.md.
+-- NOT YET APPLIED TO PRODUCTION as of 2026-08-23.
 -- ============================================
 CREATE TABLE public.demo_requests (
     id          UUID DEFAULT gen_random_uuid() PRIMARY KEY,
@@ -297,7 +297,7 @@ CREATE TRIGGER set_ds_fleet_vehicles_updated_at
 -- Column names (logging_date, start_datetime, end_datetime) match
 -- production exactly. Production also currently has 5 unused
 -- student_1_id..student_5_id FK columns with no app code referencing
--- them anywhere — deliberately excluded here, see fixes.md to drop them.
+-- them anywhere — deliberately excluded here.
 -- ============================================
 CREATE TABLE public.ds_driving_logs (
     id              UUID DEFAULT gen_random_uuid() PRIMARY KEY,
@@ -1187,3 +1187,80 @@ GRANT SELECT, INSERT, UPDATE ON reminders.send_log TO reminders_bot;
 GRANT USAGE, SELECT ON SEQUENCE reminders.send_log_id_seq TO reminders_bot;
 REVOKE ALL ON ALL TABLES IN SCHEMA public FROM reminders_bot;
 REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM reminders_bot;
+
+
+-- ============================================
+-- From here: supabase/security-fixes-2026-12.sql (overrides definitions above).
+-- On the live DB, run that file.
+-- ============================================
+begin;
+
+-- 1. Signup metadata is user-controlled: it must never decide role or school.
+create or replace function public.handle_new_user()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+    insert into public.profiles (id, full_name, email)
+    values (new.id, coalesce(new.raw_user_meta_data->>'full_name', ''), new.email);
+    return new;
+end;
+$$;
+
+-- 2. A user could update their own role / org_id (RLS only checked the row id).
+revoke update on public.profiles from anon, authenticated;
+grant update (full_name, avatar_url) on public.profiles to authenticated;
+
+-- 3. Stats functions ran as owner, so any caller could pass another school's org id.
+alter function public.get_dashboard_stats(uuid)    security invoker set search_path = public;
+alter function public.get_ds_dashboard_stats(uuid) security invoker set search_path = public;
+
+-- 4. Deactivated users / schools kept full data access through the API.
+create or replace function public.get_user_org_id()
+returns uuid language sql stable security definer set search_path = '' as $$
+    select p.org_id
+    from public.profiles p
+    join public.organizations o on o.id = p.org_id
+    where p.id = auth.uid()
+      and p.is_active is distinct from false
+      and o.is_active is distinct from false;
+$$;
+
+commit;
+
+-- ============================================
+-- MESSAGE STATS (Settings > Messages). Same as supabase/get_message_stats.sql.
+-- ============================================
+create or replace function public.get_message_stats()
+returns json
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_org uuid := public.get_user_org_id();  -- null (no school / deactivated) matches no rows
+  v_this_month timestamp := date_trunc('month', now() at time zone 'Asia/Kolkata');
+begin
+  return (
+    with sent as (
+      select to_phone, date_trunc('month', created_at at time zone 'Asia/Kolkata') as month
+      from reminders.send_log
+      where org_id = v_org
+        and message_type in ('vehicle', 'licence')   -- customer reminders, not the owner report
+        and status in ('sent', 'delivered', 'read')
+    ),
+    monthly as (   -- the last 12 months, oldest first, quiet months as 0
+      select m.month, count(s.to_phone) as messages, count(distinct s.to_phone) as people
+      from generate_series(v_this_month - interval '11 months', v_this_month, interval '1 month') as m(month)
+      left join sent s on s.month = m.month
+      group by m.month
+    )
+    select json_build_object(
+      'people',   (select count(distinct to_phone) from sent),
+      'messages', (select count(*) from sent),
+      'monthly',  (select json_agg(json_build_object('month', to_char(month, 'YYYY-MM'), 'messages', messages, 'people', people) order by month) from monthly)
+    )
+  );
+end;
+$$;
+revoke all on function public.get_message_stats() from public, anon;
+grant execute on function public.get_message_stats() to authenticated;

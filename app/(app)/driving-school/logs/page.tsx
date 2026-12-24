@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState, useCallback } from 'react'
-import { CalendarClock, Plus, UserCircle, Car, Clock, CheckCircle2, LogOut, AlertCircle } from 'lucide-react'
+import { Plus, UserCircle, Car, Clock, CheckCircle2, LogOut } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { drivingLogApi } from '@/lib/ds-api'

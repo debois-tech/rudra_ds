@@ -16,7 +16,7 @@ export async function GET(request: NextRequest) {
             .order('created_at', { ascending: false })
         if (error) throw error
         return NextResponse.json(data)
-    } catch (error) {
+    } catch {
         return NextResponse.json({ error: 'Failed to fetch organizations' }, { status: 500 })
     }
 }
@@ -69,7 +69,7 @@ export async function PATCH(request: NextRequest) {
             .single()
         if (error) throw error
         return NextResponse.json(data)
-    } catch (error) {
+    } catch {
         return NextResponse.json({ error: 'Failed to update organization' }, { status: 500 })
     }
 }

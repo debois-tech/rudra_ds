@@ -22,7 +22,7 @@ export async function GET(request: NextRequest) {
         }))
 
         return NextResponse.json(users)
-    } catch (error) {
+    } catch {
         return NextResponse.json({ error: 'Failed to fetch users' }, { status: 500 })
     }
 }
@@ -52,13 +52,18 @@ export async function POST(request: NextRequest) {
             email: body.email,
             password: body.password,
             email_confirm: true,
-            user_metadata: {
-                full_name: body.full_name,
-                org_id: body.org_id,
-                role,
-            },
+            user_metadata: { full_name: body.full_name },
         })
         if (error) throw error
+
+        const { error: profileError } = await supabase
+            .from('profiles')
+            .update({ role, org_id: body.org_id || null })
+            .eq('id', data.user.id)
+        if (profileError) {
+            await supabase.auth.admin.deleteUser(data.user.id)
+            throw new Error(profileError.message)
+        }
         return NextResponse.json({ user: { id: data.user.id, email: data.user.email } })
     } catch (error: unknown) {
         const msg = error instanceof Error ? error.message : 'Failed to create user'
@@ -78,7 +83,7 @@ export async function DELETE(request: NextRequest) {
         const { error } = await supabase.auth.admin.deleteUser(body.userId)
         if (error) throw error
         return NextResponse.json({ success: true })
-    } catch (error) {
+    } catch {
         return NextResponse.json({ error: 'Failed to delete user' }, { status: 500 })
     }
 }

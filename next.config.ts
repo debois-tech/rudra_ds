@@ -11,7 +11,6 @@ const nextConfig: NextConfig = {
       "@radix-ui/react-select",
       "@radix-ui/react-label",
       "@radix-ui/react-slot",
-      "@radix-ui/react-radio-group",
       "date-fns",
       "sonner",
     ],
@@ -46,15 +45,6 @@ const nextConfig: NextConfig = {
         ],
       },
     ];
-  },
-  // Restrict remote images to known domains only
-  images: {
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "api.dicebear.com",
-      },
-    ],
   },
 };
 

@@ -2,7 +2,7 @@
 
 import { Suspense, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { signIn } from '@/lib/auth'
+import { signIn, signOut } from '@/lib/auth'
 import { createSupabaseBrowser } from '@/lib/supabase'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -11,6 +11,7 @@ import { Loader2, AlertCircle, Eye, EyeOff } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { getErrorMessage } from '@/lib/error-message'
+import { safeRedirectPath } from '@/lib/utils'
 
 export default function LoginPage() {
     return (
@@ -54,13 +55,13 @@ function LoginForm() {
                 .single()
 
             if (profileError || !profile) throw new Error('Could not load your profile.')
-            if (!profile.is_active) throw new Error('Your account is inactive. Contact your administrator.')
+            if (!profile.is_active) {
+                await signOut()
+                setError('Your account is inactive. Contact your administrator.')
+                return
+            }
 
-            const requestedRedirect = rawRedirect &&
-                rawRedirect.startsWith('/') &&
-                !rawRedirect.startsWith('//')
-                ? rawRedirect
-                : null
+            const requestedRedirect = safeRedirectPath(rawRedirect)
             const defaultRedirect = profile.role === 'super_admin' ? '/admin' : '/dashboard/overview'
             router.replace(requestedRedirect || defaultRedirect)
         } catch (err: unknown) {
