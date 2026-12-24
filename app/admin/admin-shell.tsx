@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect } from 'react'
 import Link from 'next/link'
 import { useRouter, usePathname } from 'next/navigation'
-import { Building2, Users, BarChart3, Menu, LogOut, ArrowLeft, ShieldCheck, ChevronDown } from 'lucide-react'
+import { Building2, Users, BarChart3, Menu, LogOut, ShieldCheck, ChevronDown } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet'
 import { Toaster } from '@/components/ui/sonner'
@@ -18,6 +18,7 @@ interface AdminShellProps {
 export default function AdminShell({ profile, children }: AdminShellProps) {
     const router = useRouter()
     const pathname = usePathname()
+    const [menuOpen, setMenuOpen] = useState(false)
 
     const handleSignOut = async () => {
         await signOut()
@@ -37,14 +38,6 @@ export default function AdminShell({ profile, children }: AdminShellProps) {
                 </div>
                 <nav className="flex-1 px-4 space-y-1 overflow-y-auto">
                     <AdminNavLinks pathname={pathname} />
-                    <div className="border-t border-sidebar-border my-3" />
-                    <Link
-                        href="/dashboard"
-                        className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-sidebar-accent transition-colors text-muted-foreground hover:text-sidebar-foreground"
-                    >
-                        <ArrowLeft className="h-5 w-5" />
-                        <span>Back to Dashboard</span>
-                    </Link>
                 </nav>
                 <div className="p-4 border-t border-sidebar-border">
                     <ProfileMenu profile={profile} onSignOut={handleSignOut} />
@@ -57,7 +50,7 @@ export default function AdminShell({ profile, children }: AdminShellProps) {
                     <ShieldCheck className="h-5 w-5 text-primary" />
                     <span className="font-bold text-primary">SUPER ADMIN</span>
                 </div>
-                <Sheet>
+                <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
                     <SheetTrigger asChild>
                         <Button variant="ghost" size="icon" className="text-sidebar-foreground">
                             <Menu className="h-6 w-6" />
@@ -68,16 +61,8 @@ export default function AdminShell({ profile, children }: AdminShellProps) {
                             <h2 className="text-xl font-bold text-primary">SUPER ADMIN</h2>
                             <p className="text-xs text-muted-foreground mt-1">Platform Management</p>
                         </div>
-                        <nav className="flex flex-col space-y-2">
+                        <nav className="flex flex-col space-y-2" onClick={() => setMenuOpen(false)}>
                             <AdminNavLinks pathname={pathname} />
-                            <div className="border-t border-sidebar-border my-3" />
-                            <Link
-                                href="/dashboard"
-                                className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-sidebar-accent transition-colors text-muted-foreground hover:text-sidebar-foreground"
-                            >
-                                <ArrowLeft className="h-5 w-5" />
-                                <span>Back to Dashboard</span>
-                            </Link>
                         </nav>
                         <div className="absolute bottom-6 left-4 right-4">
                             <Button

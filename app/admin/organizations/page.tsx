@@ -40,7 +40,7 @@ export default function OrganizationsPage() {
 
     return (
         <div className="space-y-6">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <h1 className="text-3xl font-bold text-foreground">Organizations</h1>
                     <p className="text-slate-400 mt-1">Manage driving schools on the platform</p>
@@ -69,16 +69,16 @@ export default function OrganizationsPage() {
                     {orgs.map((org) => (
                         <Card key={org.id} className="bg-slate-800/50 border-slate-700/50 hover:border-slate-600/50 transition-colors">
                             <CardContent className="py-5">
-                                <div className="flex items-center justify-between">
-                                    <div className="flex items-center gap-4">
-                                        <div className={`h-12 w-12 rounded-xl flex items-center justify-center text-lg font-bold ${org.is_active
+                                <div className="flex flex-wrap items-center justify-between gap-3">
+                                    <div className="flex min-w-0 items-center gap-4">
+                                        <div className={`h-12 w-12 shrink-0 rounded-xl flex items-center justify-center text-lg font-bold ${org.is_active
                                                 ? 'bg-amber-500/20 text-amber-400'
                                                 : 'bg-slate-700/50 text-slate-500'
                                             }`}>
                                             {org.name.charAt(0).toUpperCase()}
                                         </div>
-                                        <div>
-                                            <div className="flex items-center gap-2">
+                                        <div className="min-w-0">
+                                            <div className="flex flex-wrap items-center gap-2">
                                                 <h3 className="text-lg font-semibold text-white">{org.name}</h3>
                                                 <span className={`px-2 py-0.5 rounded text-xs font-medium ${org.is_active
                                                         ? 'bg-blue-500/20 text-emerald-400'
@@ -87,7 +87,7 @@ export default function OrganizationsPage() {
                                                     {org.is_active ? 'Active' : 'Inactive'}
                                                 </span>
                                             </div>
-                                            <p className="text-sm text-slate-400">
+                                            <p className="text-sm text-slate-400 break-words">
                                                 {org.slug} {org.phone ? `• ${org.phone}` : ''} {org.email ? `• ${org.email}` : ''}
                                             </p>
                                         </div>
