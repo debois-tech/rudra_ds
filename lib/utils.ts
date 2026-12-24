@@ -21,3 +21,9 @@ export function smoothReveal(el: HTMLElement | null, block: ScrollLogicalPositio
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block })
 }
+
+// Post-login redirect target, or null if it would leave the site. Let the URL parser decide:
+// prefix checks miss "/\t/evil.com" and "/\\evil.com", which it reads as "//evil.com".
+export function safeRedirectPath(raw: string | null): string | null {
+  return raw?.startsWith('/') && new URL(raw, 'http://self.invalid').origin === 'http://self.invalid' ? raw : null
+}

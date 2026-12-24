@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { adminStatsApi } from '@/lib/admin-api'
 import { Building2, Users, Wrench, Activity, TrendingUp } from 'lucide-react'
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 
 interface PlatformStats {
     totalOrgs: number

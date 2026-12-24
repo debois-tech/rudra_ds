@@ -10,7 +10,7 @@
 --
 -- NOTE: as of 2026-08-23, `demo_requests` and the two RPC functions at
 -- the bottom (get_dashboard_stats, get_ds_dashboard_stats) exist in this
--- file but were NOT yet applied to the live production DB — see fixes.md.
+-- file but were NOT yet applied to the live production DB.
 -- Everything else here matches production exactly.
 -- ============================================
 
@@ -240,7 +240,7 @@ FROM public.vehicle_services;
 -- ============================================
 -- 7. DEMO REQUESTS
 -- Public landing-page "Book a Demo" form submissions.
--- NOT YET APPLIED TO PRODUCTION as of 2026-08-23 — see fixes.md.
+-- NOT YET APPLIED TO PRODUCTION as of 2026-08-23.
 -- ============================================
 CREATE TABLE public.demo_requests (
     id          UUID DEFAULT gen_random_uuid() PRIMARY KEY,
@@ -297,7 +297,7 @@ CREATE TRIGGER set_ds_fleet_vehicles_updated_at
 -- Column names (logging_date, start_datetime, end_datetime) match
 -- production exactly. Production also currently has 5 unused
 -- student_1_id..student_5_id FK columns with no app code referencing
--- them anywhere — deliberately excluded here, see fixes.md to drop them.
+-- them anywhere — deliberately excluded here.
 -- ============================================
 CREATE TABLE public.ds_driving_logs (
     id              UUID DEFAULT gen_random_uuid() PRIMARY KEY,
@@ -1187,3 +1187,41 @@ GRANT SELECT, INSERT, UPDATE ON reminders.send_log TO reminders_bot;
 GRANT USAGE, SELECT ON SEQUENCE reminders.send_log_id_seq TO reminders_bot;
 REVOKE ALL ON ALL TABLES IN SCHEMA public FROM reminders_bot;
 REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM reminders_bot;
+
+
+-- ============================================
+-- From here: supabase/security-fixes-2026-12.sql (overrides definitions above).
+-- On the live DB, run that file.
+-- ============================================
+begin;
+
+-- 1. Signup metadata is user-controlled: it must never decide role or school.
+create or replace function public.handle_new_user()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+    insert into public.profiles (id, full_name, email)
+    values (new.id, coalesce(new.raw_user_meta_data->>'full_name', ''), new.email);
+    return new;
+end;
+$$;
+
+-- 2. A user could update their own role / org_id (RLS only checked the row id).
+revoke update on public.profiles from anon, authenticated;
+grant update (full_name, avatar_url) on public.profiles to authenticated;
+
+-- 3. Stats functions ran as owner, so any caller could pass another school's org id.
+alter function public.get_dashboard_stats(uuid)    security invoker set search_path = public;
+alter function public.get_ds_dashboard_stats(uuid) security invoker set search_path = public;
+
+-- 4. Deactivated users / schools kept full data access through the API.
+create or replace function public.get_user_org_id()
+returns uuid language sql stable security definer set search_path = '' as $$
+    select p.org_id
+    from public.profiles p
+    join public.organizations o on o.id = p.org_id
+    where p.id = auth.uid()
+      and p.is_active is distinct from false
+      and o.is_active is distinct from false;
+$$;
+
+commit;

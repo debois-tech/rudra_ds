@@ -25,7 +25,7 @@ export async function GET(request: NextRequest) {
             totalCustomers: customers.count || 0,
             totalServices: services.count || 0,
         })
-    } catch (error) {
+    } catch {
         return NextResponse.json({ error: 'Failed to fetch stats' }, { status: 500 })
     }
 }

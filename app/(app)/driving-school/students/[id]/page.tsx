@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useState } from 'react'
 import { useParams, useSearchParams, useRouter } from 'next/navigation'
-import { ArrowLeft, GraduationCap, Phone, Mail, MapPin, Calendar, IndianRupee, Plus, UserCircle, Car, Clock, Pencil, CheckCircle2, Trash2 } from 'lucide-react'
+import { ArrowLeft, GraduationCap, Phone, Mail, MapPin, Calendar, IndianRupee, Plus, UserCircle, Pencil, CheckCircle2, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { studentApi, feePaymentApi, attendanceApi } from '@/lib/ds-api'

@@ -5,7 +5,7 @@
 import { differenceInCalendarDays, subDays } from 'date-fns';
 import { createSupabaseBrowser } from './supabase';
 import { isoDay } from './utils';
-import { getCurrentProfile, getOrgId } from './auth';
+import { getOrgId } from './auth';
 import type {
     Customer,
     CustomerFormData,

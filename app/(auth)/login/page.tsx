@@ -11,6 +11,7 @@ import { Loader2, AlertCircle, Eye, EyeOff } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { getErrorMessage } from '@/lib/error-message'
+import { safeRedirectPath } from '@/lib/utils'
 
 export default function LoginPage() {
     return (
@@ -56,11 +57,7 @@ function LoginForm() {
             if (profileError || !profile) throw new Error('Could not load your profile.')
             if (!profile.is_active) throw new Error('Your account is inactive. Contact your administrator.')
 
-            const requestedRedirect = rawRedirect &&
-                rawRedirect.startsWith('/') &&
-                !rawRedirect.startsWith('//')
-                ? rawRedirect
-                : null
+            const requestedRedirect = safeRedirectPath(rawRedirect)
             const defaultRedirect = profile.role === 'super_admin' ? '/admin' : '/dashboard/overview'
             router.replace(requestedRedirect || defaultRedirect)
         } catch (err: unknown) {

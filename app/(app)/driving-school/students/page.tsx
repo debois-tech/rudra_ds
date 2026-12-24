@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { Plus, Search, GraduationCap, Phone, IndianRupee, ChevronRight, Trash2 } from 'lucide-react'
+import { Plus, Search, GraduationCap, Phone, ChevronRight, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent } from '@/components/ui/card'

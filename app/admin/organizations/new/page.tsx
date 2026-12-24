@@ -193,10 +193,10 @@ export default function NewOrganizationPage() {
                                 <Input
                                     value={userPassword}
                                     onChange={(e) => setUserPassword(e.target.value)}
-                                    placeholder="Min 6 characters"
+                                    placeholder="Min 8 characters"
                                     type="password"
                                     required
-                                    minLength={6}
+                                    minLength={8}
                                     className="bg-slate-900/50 border-slate-600 text-white placeholder:text-slate-500"
                                 />
                             </div>

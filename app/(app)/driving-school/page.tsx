@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { GraduationCap, Car, CalendarClock, IndianRupee, Users, Plus, ArrowRight } from 'lucide-react'
+import { GraduationCap, CalendarClock, IndianRupee, Users, Plus, ArrowRight } from 'lucide-react'
 import Link from 'next/link'
 import { dsDashboardApi } from '@/lib/ds-api'
 

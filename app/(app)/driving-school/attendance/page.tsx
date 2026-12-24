@@ -2,9 +2,8 @@
 
 import { useEffect, useState, useCallback, useMemo, useRef } from 'react'
 import { Search, CheckCircle2, UserCircle, Loader2 } from 'lucide-react'
-import { Card, CardContent } from '@/components/ui/card'
+import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { attendanceApi, studentApi } from '@/lib/ds-api'
 import type { DsAttendanceView, DsStudentDashboardView } from '@/lib/types'
 import { toast } from 'sonner'

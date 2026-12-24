@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { ArrowLeft, Building2, UserPlus, Trash2, Power, Loader2, Users, Car, Wrench, Upload } from 'lucide-react'
+import { ArrowLeft, Building2, UserPlus, Trash2, Loader2, Users, Car, Wrench, Upload } from 'lucide-react'
 import { toast } from 'sonner'
 import Link from 'next/link'
 
@@ -242,10 +242,10 @@ export default function OrgDetailPage() {
                                     <Input
                                         value={newUserPassword}
                                         onChange={(e) => setNewUserPassword(e.target.value)}
-                                        placeholder="Min 6 chars"
+                                        placeholder="Min 8 chars"
                                         type="password"
                                         required
-                                        minLength={6}
+                                        minLength={8}
                                         className="bg-slate-800 border-slate-600 text-white h-9 text-sm"
                                     />
                                 </div>
